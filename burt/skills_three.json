@@ -1,0 +1,324 @@
+{
+  "skill_tree": [
+    {
+      "id": "skill_blunt",
+      "category": "combat",
+      "weaponSubCategory": "blunt",
+      "name": {
+        "en": "Blunt Mastery"
+      },
+      "tiers": [
+        {
+          "tier": "novice",
+          "name": {
+            "en": "Novice"
+          },
+          "description": {
+            "en": "You swing a heavy stick with blind force, just as likely to bruise yourself as your foe."
+          },
+          "hidden": {
+            "levelRange": { "min": 0, "max": 4 },
+            "masterThreshold": 0,
+            "mechanics": {
+              "roll_1": "miss_and_self_penalty_1_hp",
+              "roll_2": "miss",
+              "note": "Standard attack table. Disabled if modifier < 0."
+            }
+          }
+        },
+        {
+          "tier": "veteran",
+          "name": {
+            "en": "Veteran"
+          },
+          "description": {
+            "en": "You have learned to control your momentum. Even a clumsy swing no longer leaves you open to self-inflicted harm."
+          },
+          "hidden": {
+            "levelRange": { "min": 5, "max": 9 },
+            "masterThreshold": 5,
+            "mechanics": {
+              "roll_1": "miss_no_penalty",
+              "roll_2": "miss",
+              "note": "Removes self_penalty_hp on effective roll 1 when modifier >= 0."
+            }
+          }
+        },
+        {
+          "tier": "master",
+          "name": {
+            "en": "Master"
+          },
+          "description": {
+            "en": "The weight of the weapon is an extension of your will. Every blow finds flesh, no matter how desperate the strike."
+          },
+          "hidden": {
+            "levelRange": { "min": 10, "max": 10 },
+            "masterThreshold": 10,
+            "mechanics": {
+              "roll_1": "hit_min_damage",
+              "roll_2": "hit_min_damage",
+              "note": "Converts misses on rolls 1 and 2 into minimum damage hits when modifier >= 0."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "skill_sword",
+      "category": "combat",
+      "weaponSubCategory": "sword",
+      "name": {
+        "en": "Swordsmanship"
+      },
+      "tiers": [
+        {
+          "tier": "novice",
+          "name": {
+            "en": "Novice"
+          },
+          "description": {
+            "en": "You hold the hilt tightly and hack wildly, praying the sharp edge meets something other than air."
+          },
+          "hidden": {
+            "levelRange": { "min": 0, "max": 4 },
+            "masterThreshold": 0,
+            "mechanics": {
+              "roll_1": "miss_and_self_penalty_1_hp",
+              "roll_2": "miss",
+              "note": "Standard attack table."
+            }
+          }
+        },
+        {
+          "tier": "veteran",
+          "name": {
+            "en": "Veteran"
+          },
+          "description": {
+            "en": "Your footwork steadies your blade. A mistimed lunge costs you a turn, but no longer your own blood."
+          },
+          "hidden": {
+            "levelRange": { "min": 5, "max": 9 },
+            "masterThreshold": 5,
+            "mechanics": {
+              "roll_1": "miss_no_penalty",
+              "roll_2": "miss",
+              "note": "Removes self_penalty_hp on effective roll 1 when modifier >= 0."
+            }
+          }
+        },
+        {
+          "tier": "master",
+          "name": {
+            "en": "Master"
+          },
+          "description": {
+            "en": "Steel sings in your hands. Even your feints draw blood; missing is a memory you have outgrown."
+          },
+          "hidden": {
+            "levelRange": { "min": 10, "max": 10 },
+            "masterThreshold": 10,
+            "mechanics": {
+              "roll_1": "hit_min_damage",
+              "roll_2": "hit_min_damage",
+              "note": "Converts misses on rolls 1 and 2 into minimum damage hits when modifier >= 0."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "skill_spear",
+      "category": "combat",
+      "weaponSubCategory": "spear",
+      "name": {
+        "en": "Spear Mastery"
+      },
+      "tiers": [
+        {
+          "tier": "novice",
+          "name": {
+            "en": "Novice"
+          },
+          "description": {
+            "en": "You wave the spear around like an awkward staff, struggling to keep the pointy end toward the enemy."
+          },
+          "hidden": {
+            "levelRange": { "min": 0, "max": 4 },
+            "masterThreshold": 0,
+            "mechanics": {
+              "roll_1": "miss_and_self_penalty_1_hp",
+              "roll_2": "miss",
+              "note": "Standard attack table."
+            }
+          }
+        },
+        {
+          "tier": "veteran",
+          "name": {
+            "en": "Veteran"
+          },
+          "description": {
+            "en": "You have finally learned not to smack yourself in the head with the shaft during a thrust."
+          },
+          "hidden": {
+            "levelRange": { "min": 5, "max": 9 },
+            "masterThreshold": 5,
+            "mechanics": {
+              "roll_1": "miss_no_penalty",
+              "roll_2": "miss",
+              "note": "Removes self_penalty_hp on effective roll 1 when modifier >= 0."
+            }
+          }
+        },
+        {
+          "tier": "master",
+          "name": {
+            "en": "Master"
+          },
+          "description": {
+            "en": "You have walked the path of the spear to its end. Distance is yours to command, and misses are unknown to you."
+          },
+          "hidden": {
+            "levelRange": { "min": 10, "max": 10 },
+            "masterThreshold": 10,
+            "mechanics": {
+              "roll_1": "hit_min_damage",
+              "roll_2": "hit_min_damage",
+              "note": "Converts misses on rolls 1 and 2 into minimum damage hits when modifier >= 0."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "skill_defense",
+      "category": "defense",
+      "weaponSubCategory": null,
+      "name": {
+        "en": "Guard & Evasion"
+      },
+      "tiers": [
+        {
+          "tier": "novice",
+          "name": {
+            "en": "Novice"
+          },
+          "description": {
+            "en": "You flinch behind your arms and hope for mercy, often stumbling right into the blow."
+          },
+          "hidden": {
+            "levelRange": { "min": 0, "max": 4 },
+            "masterThreshold": 0,
+            "mechanics": {
+              "status": "active",
+              "table": "resolve_block",
+              "roll_1": "max_incoming_plus_1_self_hp",
+              "roll_6": "zero_incoming_plus_free_avg_counter",
+              "note": "Standard block table. Future mastery thresholds can be hooked here."
+            }
+          }
+        },
+        {
+          "tier": "veteran",
+          "name": {
+            "en": "Veteran"
+          },
+          "description": {
+            "en": "You read the telegraph in your enemy's shoulders, turning fatal strikes into glancing bruises."
+          },
+          "hidden": {
+            "levelRange": { "min": 5, "max": 9 },
+            "masterThreshold": 5,
+            "mechanics": {
+              "status": "reserved_for_expansion",
+              "suggestedEffect": "remove_self_penalty_hp_on_block_roll_1"
+            }
+          }
+        },
+        {
+          "tier": "master",
+          "name": {
+            "en": "Master"
+          },
+          "description": {
+            "en": "You flow like water around steel; every clumsy assault against you becomes an invitation to strike back."
+          },
+          "hidden": {
+            "levelRange": { "min": 10, "max": 10 },
+            "masterThreshold": 10,
+            "mechanics": {
+              "status": "reserved_for_expansion",
+              "suggestedEffect": "shift_block_roll_plus_1_or_guaranteed_counter"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "skill_magic",
+      "category": "magic",
+      "weaponSubCategory": null,
+      "name": {
+        "en": "Arcane Arts"
+      },
+      "tiers": [
+        {
+          "tier": "novice",
+          "name": {
+            "en": "Novice"
+          },
+          "description": {
+            "en": "Sparks dance unpredictably at your fingertips. The ether resists your call, and your mind tires swiftly."
+          },
+          "hidden": {
+            "levelRange": { "min": 0, "max": 4 },
+            "masterThreshold": 0,
+            "status": "unimplemented_placeholder",
+            "mechanics": {
+              "plannedHooks": ["mp_cost_modifier", "spell_backfire_on_roll_1"],
+              "note": "Reserved for future magic system implementation."
+            }
+          }
+        },
+        {
+          "tier": "veteran",
+          "name": {
+            "en": "Veteran"
+          },
+          "description": {
+            "en": "The raw currents bend to your chants without scorching your soul."
+          },
+          "hidden": {
+            "levelRange": { "min": 5, "max": 9 },
+            "masterThreshold": 5,
+            "status": "unimplemented_placeholder",
+            "mechanics": {
+              "plannedHooks": ["no_backfire_on_roll_1", "spell_modifier_bonus"],
+              "note": "Reserved for future magic system implementation."
+            }
+          }
+        },
+        {
+          "tier": "master",
+          "name": {
+            "en": "Master"
+          },
+          "description": {
+            "en": "Words of power obey you without hesitation; reality itself yields to your will."
+          },
+          "hidden": {
+            "levelRange": { "min": 10, "max": 10 },
+            "masterThreshold": 10,
+            "status": "unimplemented_placeholder",
+            "mechanics": {
+              "plannedHooks": ["no_spell_fizzle", "mp_cost_reduction"],
+              "note": "Reserved for future magic system implementation."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
