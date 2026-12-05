@@ -207,9 +207,9 @@ class TestBuy:
         open_shop(st, engine)
         before = st["hidden"]["step"]
         result = execute_action(Action("dialog_buy_bread", "Buy bread"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
         assert st["hidden"]["step"] == before
-        assert "not enough coin" in result.events[0]
+        assert "не хватает монет" in result.events[0]
 
     def test_buy_item_the_role_does_not_sell(self, engine):
         st = make_state()
@@ -217,7 +217,7 @@ class TestBuy:
         execute_action(Action("dialog_trade", "Trade"), st,
                        rng=_rng_seq(4, 4), dialogue_engine=engine)
         result = execute_action(Action("dialog_buy_staff", "Buy staff"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
 
     def test_buy_staff_sets_flag_and_inventory(self, engine):
         st = make_state(coin=200)
@@ -265,7 +265,7 @@ class TestBuy:
         st = make_state()
         open_dialog(st, "merchant", engine=engine)
         result = execute_action(Action("dialog_buy_bread", "Buy bread"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
 
 
 # ---------------------------------------------------------------------
@@ -290,7 +290,7 @@ class TestTavernRoom:
                        rng=_rng_seq(4, 4), dialogue_engine=engine)
         execute_action(Action("dialog_buy_tavern_room", "Room"), st)
         result = execute_action(Action("dialog_buy_tavern_room", "Room"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
         assert st["visible"]["wallet"]["coin"] == 45
 
     def test_room_is_reset_after_sleep(self, engine):
@@ -325,13 +325,13 @@ class TestSell:
         result = execute_action(Action("dialog_sell_bandage", "Sell"), st)
         assert st["visible"]["wallet"]["coin"] == 50
         assert st["visible"]["inventory"] == []
-        assert any("worth nothing" in e for e in result.events)
+        assert any("ничего не стоит" in e for e in result.events)
 
     def test_sell_without_item_is_refused(self, engine):
         st = make_state()
         open_shop(st, engine)
         result = execute_action(Action("dialog_sell_pelt", "Sell pelt"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
 
     def test_sell_location_modifier(self, engine):
         st = make_state(inventory=[{"name": "pelt", "count": 1}])
@@ -354,7 +354,7 @@ class TestSell:
         st = make_state(inventory=[{"name": "pelt", "count": 1}])
         open_dialog(st, "merchant", engine=engine)
         result = execute_action(Action("dialog_sell_pelt", "Sell pelt"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
 
 
 # ---------------------------------------------------------------------
@@ -383,7 +383,7 @@ class TestTrophyStaff:
         assert st["hidden"]["magic"]["loot_sold"] == 2
         assert st["hidden"]["has_staff"] is True
         assert {"name": "staff", "count": 1} in st["visible"]["inventory"]
-        assert any("hands you a staff" in e for e in result.events)
+        assert any("протягивает тебе посох" in e for e in result.events)
 
     def test_other_items_do_not_count(self, engine):
         st = make_state(inventory=[{"name": "goblin_staff", "count": 1},

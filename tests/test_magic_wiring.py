@@ -197,7 +197,7 @@ class TestTrainAlignmentLock:
         assert st["hidden"]["spells"]["alignment"] == "dark"
         result = train_with(st, "cleric", engine)
         assert st["hidden"]["spells"]["alignment"] == "dark"
-        assert any("another path" in e for e in result.events)
+        assert any("другим путём" in e for e in result.events)
 
     def test_light_blocks_dark(self, engine):
         st = make_state()
@@ -241,13 +241,13 @@ class TestTrainMage:
         st["hidden"]["magic"]["teachers"]["mage_event"] = {"element": "air"}
         result = train_with(st, "mage_event", engine)
         assert st["hidden"]["spells"]["element"] == "water"
-        assert any("another element" in e for e in result.events)
+        assert any("другой стихией" in e for e in result.events)
 
     def test_mage_without_element_grants_nothing(self, engine):
         st = make_state()
         result = train_with(st, "mage_event", engine)
         assert st["hidden"]["spells"]["element"] is None
-        assert any("no element" in e for e in result.events)
+        assert any("нечему тебя учить" in e for e in result.events)
 
     def test_skill_caps_at_ten(self, engine):
         st = self._mage_state("fire")
@@ -377,7 +377,7 @@ class TestCastInCombat:
         before_mp = st["visible"]["mp"]
         result = execute_action(Action("cast", "Cast"), st, rng=_rng_seq(5))
         assert st["visible"]["mp"] == before_mp - 1
-        assert any("spell" in e.lower() for e in result.events)
+        assert any("заклинание" in e.lower() for e in result.events)
 
 
 # ---------------------------------------------------------------------

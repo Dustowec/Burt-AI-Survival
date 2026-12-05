@@ -6,19 +6,19 @@
 Формат (§25):
     [STATE]
     HP: 12/20 | MP: 3/5
-    Fed: yes
-    Date: 7 day
-    Effects: blessed
+    Сыт: да
+    Дата: 7 day
+    Эффекты: благословение
 
     [LOCATION]
     Лесная тропа
-    Exits: north, east, south
+    Выходы: север, восток, юг
 
     [HANDS]
-    Sword — 1шт
+    Sword — 1 шт.
 
     [WALLET]
-    50 coin
+    50 монет
 
     [SKILLS]
     Владение дубиной 1/10
@@ -109,58 +109,58 @@ class TestStateSection:
 
     def test_level_line_when_level_present(self):
         out = sensory.format_sensory_report(_visible(level=1, xp=5))
-        assert "Level: 1 | XP: 5/10" in out
+        assert "Уровень: 1 | Опыт: 5/10" in out
 
     def test_no_level_line_without_level_field(self):
         out = sensory.format_sensory_report(_visible())
-        assert "Level:" not in out
+        assert "Уровень:" not in out
 
     def test_hunger_full(self):
         out = sensory.format_sensory_report(_visible(eat=True))
-        assert "Fed: yes" in out
-        assert "Sleep:" not in out
+        assert "Сыт: да" in out
+        assert "Сон:" not in out
 
     def test_hunger_hungry(self):
         out = sensory.format_sensory_report(_visible(eat=False))
-        assert "Fed: no (hungry)" in out
-        assert "Sleep:" not in out
+        assert "Сыт: нет (голоден)" in out
+        assert "Сон:" not in out
 
     def test_no_sleep_line_in_state(self):
         """Sleep: строка НЕ должна выводиться в [STATE]."""
         out = sensory.format_sensory_report(
             _visible(eat=True, sleep_counter=15)
         )
-        assert "Sleep:" not in out
+        assert "Сон:" not in out
 
     def test_date_shown(self):
         out = sensory.format_sensory_report(_visible(date="7 day"))
-        assert "Date: 7 day" in out
+        assert "Дата: 7 day" in out
 
     def test_effects_empty_no_line(self):
         out = sensory.format_sensory_report(_visible(effects=[]))
-        assert "Effects:" not in out
+        assert "Эффекты:" not in out
 
     def test_effect_blessed_translated(self):
         out = sensory.format_sensory_report(_visible(effects=["blessed"]))
-        assert "Effects: blessed" in out
+        assert "Эффекты: благословение" in out
 
     def test_effect_cursed_translated(self):
         out = sensory.format_sensory_report(_visible(effects=["cursed"]))
-        assert "Effects: cursed" in out
+        assert "Эффекты: проклятие" in out
 
     def test_effects_multiple(self):
         out = sensory.format_sensory_report(
             _visible(effects=["blessed", "cursed"])
         )
-        assert "Effects: blessed, cursed" in out
+        assert "Эффекты: благословение, проклятие" in out
 
     def test_english_blessed(self):
         out = sensory.format_sensory_report(_visible(effects=["blessed"]))
-        assert "blessed" in out
+        assert "благословение" in out
 
     def test_english_cursed(self):
         out = sensory.format_sensory_report(_visible(effects=["cursed"]))
-        assert "cursed" in out
+        assert "проклятие" in out
 
 
 # ---------------------------------------------------------------------
@@ -175,28 +175,28 @@ class TestStateHpQualitative:
         )
 
     def test_full_hp(self, monkeypatch):
-        assert "HP: fine" in self._out(monkeypatch, 20, 20)
+        assert "HP: хорошо" in self._out(monkeypatch, 20, 20)
 
     def test_exactly_80_percent(self, monkeypatch):
-        assert "HP: fine" in self._out(monkeypatch, 16, 20)
+        assert "HP: хорошо" in self._out(monkeypatch, 16, 20)
 
     def test_just_below_80(self, monkeypatch):
-        assert "HP: okay" in self._out(monkeypatch, 15, 20)
+        assert "HP: сносно" in self._out(monkeypatch, 15, 20)
 
     def test_exactly_50_percent(self, monkeypatch):
-        assert "HP: okay" in self._out(monkeypatch, 10, 20)
+        assert "HP: сносно" in self._out(monkeypatch, 10, 20)
 
     def test_just_below_50(self, monkeypatch):
-        assert "HP: dangerous, low HP" in self._out(monkeypatch, 9, 20)
+        assert "HP: опасно, мало HP" in self._out(monkeypatch, 9, 20)
 
     def test_exactly_25_percent(self, monkeypatch):
-        assert "HP: dangerous, low HP" in self._out(monkeypatch, 5, 20)
+        assert "HP: опасно, мало HP" in self._out(monkeypatch, 5, 20)
 
     def test_just_below_25(self, monkeypatch):
-        assert "HP: critical" in self._out(monkeypatch, 4, 20)
+        assert "HP: критически" in self._out(monkeypatch, 4, 20)
 
     def test_zero_hp(self, monkeypatch):
-        assert "HP: critical" in self._out(monkeypatch, 0, 20)
+        assert "HP: критически" in self._out(monkeypatch, 0, 20)
 
     def test_mp_still_numbers(self, monkeypatch):
         monkeypatch.setattr(config, "HP_DISPLAY", "qualitative")
@@ -214,7 +214,7 @@ class TestStateFlags:
     def test_show_date_false_hides_date(self, monkeypatch):
         monkeypatch.setattr(config, "SHOW_DATE", False)
         out = sensory.format_sensory_report(_visible(date="7 day"))
-        assert "Date:" not in out
+        assert "Дата:" not in out
 
 
 # ---------------------------------------------------------------------
@@ -235,7 +235,7 @@ class TestLocationSection:
                 "exits": ["north", "east", "south"],
             })
         )
-        assert "Exits: north, east, south" in out
+        assert "Выходы: север, восток, юг" in out
 
     def test_exits_all_four(self):
         out = sensory.format_sensory_report(
@@ -244,7 +244,7 @@ class TestLocationSection:
                 "exits": ["north", "east", "south", "west"],
             })
         )
-        assert "Exits: north, east, south, west" in out
+        assert "Выходы: север, восток, юг, запад" in out
 
     def test_english_directions(self):
         out = sensory.format_sensory_report(
@@ -253,21 +253,21 @@ class TestLocationSection:
                 "exits": ["north", "east", "south", "west"],
             })
         )
-        for en in ("north", "east", "south", "west"):
-            assert en in out
+        for ru in ("север", "восток", "юг", "запад"):
+            assert ru in out
 
     def test_single_exit(self):
         out = sensory.format_sensory_report(
             _visible(location={"name": "X", "exits": ["south"]})
         )
-        assert "Exits: south" in out
+        assert "Выходы: юг" in out
 
     def test_no_exits_no_line(self):
         # защита: если выходов нет (в норме не бывает), строку не выводим
         out = sensory.format_sensory_report(
             _visible(location={"name": "X", "exits": []})
         )
-        assert "Exits:" not in out
+        assert "Выходы:" not in out
 
 
 # ---------------------------------------------------------------------
@@ -283,21 +283,21 @@ class TestInventorySection:
         out = sensory.format_sensory_report(
             _visible(inventory=[], hands={"weapon": None, "item": None})
         )
-        assert "empty" in self._chunk(out)
+        assert "пусто" in self._chunk(out)
 
     def test_weapon_slot(self):
         out = sensory.format_sensory_report(_visible(
             inventory=[{"name": "sword", "count": 1}],
             hands={"weapon": "sword", "item": None},
         ))
-        assert "[weapon] Sword — 1pcs" in out
+        assert "[weapon] Sword — 1 шт." in out
 
     def test_item_slot(self):
         out = sensory.format_sensory_report(_visible(
             inventory=[{"name": "bread", "count": 2}],
             hands={"weapon": None, "item": "bread"},
         ))
-        assert "[item] Bread — 2pcs" in out
+        assert "[item] Bread — 2 шт." in out
 
     def test_backpack_is_hidden_from_base_report(self):
         out = sensory.format_sensory_report(_visible(
@@ -305,7 +305,7 @@ class TestInventorySection:
             hands={"weapon": None, "item": None},
         ))
         assert "mushrooms" not in out.lower()
-        assert "empty" in self._chunk(out)
+        assert "пусто" in self._chunk(out)
 
     def test_backpack_is_visible_in_inventory_tool(self):
         out = sensory.format_inventory(_visible(
@@ -313,7 +313,7 @@ class TestInventorySection:
             hands={"weapon": None, "item": None},
         ))
         assert "[BACKPACK]" in out
-        assert "Mushrooms — 3pcs" in out
+        assert "Mushrooms — 3 шт." in out
 
 
 
@@ -331,11 +331,11 @@ class TestWalletSection:
 
     def test_empty(self):
         out = self._out(coin=0)
-        assert "empty" in self._chunk(out)
+        assert "пусто" in self._chunk(out)
 
     def test_coin_rendered(self):
         out = self._out(coin=50)
-        assert "50 coin" in self._chunk(out)
+        assert "50 монет" in self._chunk(out)
 
 
 # ---------------------------------------------------------------------
@@ -348,7 +348,7 @@ class TestSkillsSection:
 
     def test_empty_shows_pusto(self):
         out = sensory.format_sensory_report(_visible(skills_visible=[]))
-        assert "empty" in self._chunk(out)
+        assert "пусто" in self._chunk(out)
 
     def test_single_skill(self):
         out = sensory.format_sensory_report(
@@ -386,7 +386,7 @@ class TestFullReport:
     def test_effects_poisoned_rendered(self):
         v = _visible(effects=["poisoned"])
         out = sensory.format_sensory_report(v)
-        assert "Effects: poisoned" in out
+        assert "Эффекты: отравление" in out
 
     def test_example_from_spec(self):
         visible = _visible(
@@ -413,20 +413,20 @@ class TestFullReport:
         expected = (
             "[STATE]\n"
             "HP: 12/20 | MP: 3/5\n"
-            "Fed: yes\n"
-            "Date: 7 day\n"
-            "Effects: blessed\n"
+            "Сыт: да\n"
+            "Дата: 7 day\n"
+            "Эффекты: благословение\n"
             "\n"
             "[LOCATION]\n"
             "Лесная тропа\n"
-            "Exits: north, east, south\n"
+            "Выходы: север, восток, юг\n"
             "\n"
             "[HANDS]\n"
-            "[weapon] Sword — 1pcs\n"
-            "[item] Bread — 2pcs\n"
+            "[weapon] Sword — 1 шт.\n"
+            "[item] Bread — 2 шт.\n"
             "\n"
             "[WALLET]\n"
-            "35 coin\n"
+            "35 монет\n"
             "\n"
             "[SKILLS]\n"
             "Владение дубиной 1/10"

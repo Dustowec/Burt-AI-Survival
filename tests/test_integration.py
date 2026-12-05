@@ -19,7 +19,7 @@ def make_state(mode="exploring"):
             "hp": 10, "hp_max": 10, "mp": 3, "mp_max": 3,
             "eat": True, "sleep_counter": 5, "date": "1 day",
             "effects": [],
-            "location": {"name": "Crossroads", "exits": ["north", "east", "south", "west"]},
+            "location": {"name": "Перекрёсток", "exits": ["north", "east", "south", "west"]},
             "inventory": [{"name": "bread", "count": 2}, {"name": "water", "count": 1}],
             "wallet": {"coin": 50},
             "skills_visible": [],
@@ -57,13 +57,13 @@ class TestSensoryReportGeneration:
 
 class TestSystemPromptConstruction:
     def test_prompt_mentions_burt(self):
-        assert "Burt" in BURT_SYSTEM_PROMPT
+        assert "Бурт" in BURT_SYSTEM_PROMPT
 
     def test_prompt_has_format_instructions(self):
         assert "CHOICE" in BURT_SYSTEM_PROMPT
 
     def test_prompt_forbids_ai_behavior(self):
-        assert "AI" in BURT_SYSTEM_PROMPT or "assistant" in BURT_SYSTEM_PROMPT.lower()
+        assert "ИИ" in BURT_SYSTEM_PROMPT or "ассистент" in BURT_SYSTEM_PROMPT.lower()
 
 
 class TestFullCycleExploration:
@@ -76,7 +76,7 @@ class TestFullCycleExploration:
         chosen = parse_choice(llm_response, menu)
         assert chosen.key == "osmotret"
         result = execute_action(chosen, st)
-        assert "You look around." in result.events
+        assert "Ты осматриваешься." in result.events
         assert st["hidden"]["step"] == 1
 
     def test_cycle_go_north(self):
@@ -151,7 +151,7 @@ class TestFullCycleCombat:
         _put_combat(st, [_fleeable_enemy_key()])
         block_action = Action(key="block", label="Block")
         result = execute_action(block_action, st, rng=lambda: 5)
-        assert any("defensive" in e.lower() or "block" in e.lower() for e in result.events)
+        assert any("оборонительную" in e.lower() or "блок" in e.lower() for e in result.events)
         assert st["hidden"]["current_mode"] == "combat"
         assert st["hidden"]["combat"] is not None
 
@@ -160,7 +160,7 @@ class TestFullCycleCombat:
         _put_combat(st, [_fleeable_enemy_key()])
         flee_action = Action(key="flee", label="Flee")
         result = execute_action(flee_action, st, rng=lambda: 5)
-        assert any("fled" in e.lower() or "flee" in e.lower() for e in result.events)
+        assert any("сбежал" in e.lower() or "бежать" in e.lower() for e in result.events)
         assert st["hidden"]["current_mode"] == "exploring"
         assert st["hidden"]["combat"] is None
 
@@ -267,7 +267,7 @@ class TestStateMutationConsistency:
         assert go_action is not None
         execute_action(go_action, st, rng=lambda: 4)
         new_name = st["visible"]["location"]["name"]
-        assert new_name == "Road"  # world preset: north = road
+        assert new_name == "Дорога"  # world preset: north = road
 
     def test_hp_restored_after_sleep(self):
         st = make_state()

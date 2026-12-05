@@ -64,8 +64,8 @@ class TestAwardCombatXp:
         assert st["visible"]["mp_max"] == 4
         assert st["hidden"]["hp_raw"] == 12
         assert st["hidden"]["mp_raw"] == 4
-        assert any("10 XP" in e for e in events)
-        assert any("level 2" in e for e in events)
+        assert any("10 опыта" in e for e in events)
+        assert any("уровня 2" in e for e in events)
 
     def test_no_kills_no_change(self):
         from burt.loop import _award_combat_xp
@@ -101,8 +101,8 @@ class TestExecuteCombatXp:
         st, result = self._run("burt_won", ["wolf", "goblin"])
         assert st["visible"]["level"] == 2
         assert st["visible"]["xp"] == 10
-        assert any("10 XP" in e for e in result.events)
-        assert any("level 2" in e for e in result.events)
+        assert any("10 опыта" in e for e in result.events)
+        assert any("уровня 2" in e for e in result.events)
 
     def test_death_awards_nothing(self):
         st, _ = self._run("burt_died", ["wolf"])

@@ -286,7 +286,7 @@ class TestMemoryInjection:
             return result.sensory_report
 
         report = asyncio.run(_test())
-        assert "past life" in report.lower() or "remember" in report.lower()
+        assert "прошлую жизнь" in report.lower() or "помнишь" in report.lower()
         assert "I lived 3 days" in report
 
     def test_memory_not_injected_without_memory_field(self):

@@ -160,7 +160,7 @@ class TestSearchLoot:
         st["hidden"]["current_mode"] = "combat"
         result = execute_action(Action("search", "Search"), st, rng=lambda: 4)
         assert result.search_result is None
-        assert any("cannot search" in e for e in result.events)
+        assert any("нельзя: search" in e for e in result.events)
 
     def test_search_counter_resets_on_other_action(self):
         """search, go_north, search -> second search counter == 1, no warning."""

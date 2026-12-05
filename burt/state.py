@@ -57,7 +57,7 @@ VALID_STATES: set[str] = {"exploring", "dialog", "combat"}
 VALID_ELEMENTS: set[str | None] = {None, "fire", "water", "earth", "air"}
 VALID_ALIGNMENTS: set[str | None] = {None, "light", "dark"}
 
-STARTING_LOCATION_NAME: str = "Crossroads"
+STARTING_LOCATION_NAME: str = "Перекрёсток"
 # Must match world.START_NODE_ID ("start").
 STARTING_NODE_ID: str = "start"
 

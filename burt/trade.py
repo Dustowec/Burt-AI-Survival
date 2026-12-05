@@ -131,7 +131,7 @@ ROLE_SELLS: dict[str, frozenset[str]] = {
 # на следующий день.
 
 TRADE_BUY_FAIL_LIMIT = 3
-TRADE_NO_MONEY_TEXT = "STOP! You have no money! Go work!"
+TRADE_NO_MONEY_TEXT = "СТОП! У тебя нет денег! Иди работай!"
 
 
 def ensure_state(hidden: dict) -> dict:

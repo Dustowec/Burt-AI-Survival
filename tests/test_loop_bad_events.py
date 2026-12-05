@@ -104,7 +104,7 @@ class TestResolveBadMovementEvent:
         assert r.event_type == "trap"
         assert r.extra_damage == 3
         assert r.starts_combat is False
-        assert r.description == "You stepped into a trap."
+        assert r.description == "Ты наступил на ловушку."
 
     def test_sprain_extra_damage_capped(self):
         """Roll 2 → sprain, extra_damage capped at 3."""
@@ -112,7 +112,7 @@ class TestResolveBadMovementEvent:
         assert r.event_type == "sprain"
         assert r.extra_damage == 3  # min(5, 3)
         assert r.starts_combat is False
-        assert r.description == "You twisted your ankle."
+        assert r.description == "Ты подвернул ногу."
 
     def test_ambush_starts_combat(self):
         """Roll 3 + is_dangerous=True → ambush, starts_combat=True."""
@@ -120,7 +120,7 @@ class TestResolveBadMovementEvent:
         assert r.event_type == "ambush"
         assert r.starts_combat is True
         assert r.extra_damage == 0
-        assert r.description == "You were ambushed!"
+        assert r.description == "Ты попал в засаду!"
 
     def test_nothing(self):
         """Rolls 4-6 → nothing, zero values, empty description."""
@@ -137,7 +137,7 @@ class TestResolveBadMovementEvent:
         assert r.event_type == "trap"
         assert r.extra_damage == 4
         assert r.starts_combat is False
-        assert r.description == "You stepped into a trap."
+        assert r.description == "Ты наступил на ловушку."
 
 
 # ─── Integration tests for _handle_movement_failure ──────
@@ -160,9 +160,9 @@ class TestHandleMovementFailureBadEvents:
         assert st["visible"]["hp"] == 7
         assert st["hidden"]["hp_raw"] == 7
         # Trap description should be in events
-        assert any("trap" in ev.lower() for ev in result.events)
+        assert any("ловушку" in ev.lower() for ev in result.events)
         # Extra damage should be mentioned
-        assert any("3 extra damage" in ev for ev in result.events)
+        assert any("ещё 3 урона" in ev for ev in result.events)
 
     def test_roll_2_no_bad_event(self):
         """Movement roll=2 (fail) → resolve_bad_movement_event NOT called."""
@@ -317,6 +317,6 @@ class TestHandleMovementFailureBadEvents:
         assert st["hidden"]["combat"] is None
         assert st["visible"]["hp"] == 5
         # Trap description should be in events
-        assert any("trap" in ev.lower() for ev in result.events)
+        assert any("ловушку" in ev.lower() for ev in result.events)
         # [COMBAT] should NOT be in events
         assert not any("[COMBAT]" in ev for ev in result.events)

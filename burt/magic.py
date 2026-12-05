@@ -435,18 +435,18 @@ def train(
     if kind == "element":
         new_element = teacher_element(mstate, role)
         if new_element is None:
-            note = "the mage has no element to teach"
+            note = "магу нечему тебя учить"
         elif can_learn_element(element, new_element):
             hidden.setdefault("spells", {})["element"] = new_element
             granted = new_element
         else:
-            note = f"you already command another element ({element})"
+            note = f"ты уже владеешь другой стихией ({element})"
     elif kind in ALIGNMENTS:
         if can_learn_alignment(alignment, kind):
             hidden.setdefault("spells", {})["alignment"] = kind
             granted = kind
         else:
-            note = f"you already follow another path ({alignment})"
+            note = f"ты уже идёшь другим путём ({alignment})"
 
     trained.append(role)
     if can_teach(role):

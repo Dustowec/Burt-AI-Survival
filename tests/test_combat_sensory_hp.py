@@ -34,7 +34,7 @@ class TestFormat:
 
     def test_hp_mp_before_enemy(self):
         out = _report(6, 2)
-        assert out.index("HP:") < out.index("Enemy:")
+        assert out.index("HP:") < out.index("Противники:")
 
     def test_changes_after_damage(self):
         assert "HP: 6/10" in _report(6, 2)
@@ -44,7 +44,7 @@ class TestFormat:
     def test_mp_always_numbers(self, monkeypatch):
         monkeypatch.setattr(config, "HP_DISPLAY", "qualitative")
         out = _report(2, 1)
-        assert "HP: critical" in out
+        assert "HP: критически" in out
         assert "MP: 1/3" in out
 
 

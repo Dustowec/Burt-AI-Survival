@@ -156,7 +156,7 @@ def _make_state_with_npcs(role_key: str = "elder") -> dict:
 
 
 def _is_error(result) -> bool:
-    return any(str(e).lower().startswith("error") for e in result.events)
+    return any(str(e).lower().startswith("ошибка") for e in result.events)
 
 
 # ===========================================================================

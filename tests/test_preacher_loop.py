@@ -256,9 +256,9 @@ class TestPreacherDialogue:
                        rng=_rng_seq(6), dialogue_engine=engine)
         report = sensory.format_sensory_report(st["visible"])
         effects_line = next(
-            line for line in report.splitlines() if line.startswith("Effects:")
+            line for line in report.splitlines() if line.startswith("Эффекты:")
         )
-        assert effects_line == "Effects: blessed"
+        assert effects_line == "Эффекты: благословение"
         assert "3" not in effects_line
 
     def test_exit_ticks_and_removes_preacher(self, engine):

@@ -143,7 +143,7 @@ class TestArrivalHostility:
         assert st["hidden"]["combat_npc_role"] == "guard"
         assert st["hidden"]["combat"]["enemies"][0]["key"] == "guard"
         assert "[COMBAT]" in started.events
-        assert "The guard attacks!" in started.events
+        assert "guard нападает!" in started.events
 
     def test_neutral_guard_no_fight(self):
         st, graph = node_state(["guard"])
@@ -167,8 +167,8 @@ class TestArrivalHostility:
         assert st["hidden"]["faith"]["punishment_pending"] is False
         assert st["hidden"]["current_mode"] == "combat"
         assert st["hidden"]["combat_npc_role"] == "cleric"
-        assert "The gods demand a price. You take 3 damage." in started.events
-        assert "The cleric attacks!" in started.events
+        assert "Боги требуют плату. Ты получаешь 3 урона." in started.events
+        assert "cleric нападает!" in started.events
 
     def test_killer_cleric_punishment_can_kill_without_fight(self):
         st = make_state(hp=5, level=10)
@@ -194,7 +194,7 @@ class TestArrivalHostility:
         assert started is not None
         assert st["hidden"]["current_mode"] == "combat"
         assert st["hidden"]["combat"]["enemies"][0]["key"] == "necromancer"
-        assert "The necromancer attacks!" in started.events
+        assert "necromancer нападает!" in started.events
 
     def test_heretic_cleric_fights(self):
         st, graph = node_state(["cleric"], faith.STATUS_HERETIC)
@@ -309,7 +309,7 @@ class TestTalkToHostility:
         assert st["visible"]["hp"] == 27
         assert st["hidden"]["current_mode"] == "combat"
         assert st["hidden"]["combat_npc_role"] == "cleric"
-        assert any("gods demand a price" in e.lower()
+        assert any("боги требуют плату" in e.lower()
                    for e in result.events)
 
     def test_killer_cleric_talk_can_die_to_punishment(self, engine):
@@ -343,7 +343,7 @@ class TestTalkToHostility:
 
         assert st["hidden"]["current_mode"] == "exploring"
         assert st["hidden"]["dialog_state"] is None
-        assert result.events and result.events[0].startswith("Error:")
+        assert result.events and result.events[0].startswith("Ошибка:")
 
     def test_killer_necromancer_talk_opens_dialog(self, engine):
         st, _graph = node_state(
@@ -365,9 +365,9 @@ class TestMenu:
 
         labels = menu_labels(st, engine)
 
-        assert labels.get("talk_to_guard") == "Approach the guard"
-        assert labels.get("talk_to_cleric") == "Approach the cleric"
-        assert labels.get("talk_to_necromancer") == "Talk to necromancer"
+        assert labels.get("talk_to_guard") == "Подойти к guard"
+        assert labels.get("talk_to_cleric") == "Подойти к cleric"
+        assert labels.get("talk_to_necromancer") == "Поговорить с necromancer"
         assert "talk_to_merchant" not in labels
         assert "talk_to_child" not in labels
 
@@ -376,21 +376,21 @@ class TestMenu:
 
         labels = menu_labels(st, engine)
 
-        assert labels.get("talk_to_guard") == "Talk to guard"
+        assert labels.get("talk_to_guard") == "Поговорить с guard"
 
     def test_paladin_menu_approaches_necromancer(self, engine):
         st, _graph = node_state(["necromancer"], faith.STATUS_PALADIN)
 
         labels = menu_labels(st, engine)
 
-        assert labels.get("talk_to_necromancer") == "Approach the necromancer"
+        assert labels.get("talk_to_necromancer") == "Подойти к necromancer"
 
     def test_heretic_menu_approaches_cleric(self, engine):
         st, _graph = node_state(["cleric"], faith.STATUS_HERETIC)
 
         labels = menu_labels(st, engine)
 
-        assert labels.get("talk_to_cleric") == "Approach the cleric"
+        assert labels.get("talk_to_cleric") == "Подойти к cleric"
 
     def test_killer_can_still_reach_the_mage(self, engine):
         st, _graph = node_state(
@@ -399,7 +399,7 @@ class TestMenu:
 
         labels = menu_labels(st, engine)
 
-        assert labels.get("talk_to_mage_event") == "Talk to mage_event"
+        assert labels.get("talk_to_mage_event") == "Поговорить с mage_event"
 
 class TestMurderTriggersHostility:
     def test_guard_attacks_right_after_murder(self, engine):
@@ -414,7 +414,7 @@ class TestMurderTriggersHostility:
         assert st["hidden"]["combat_npc_role"] == "guard"
         assert st["hidden"]["combat"]["enemies"][0]["key"] == "guard"
         combined = "\n".join(result.events)
-        assert "You strike the merchant down." in combined
+        assert "Ты сражаешь merchant насмерть." in combined
         assert "[COMBAT]" in combined
 
     def test_flee_roles_run_after_murder(self, engine):
@@ -426,7 +426,7 @@ class TestMurderTriggersHostility:
         assert "child" not in st["hidden"]["npcs_here"]
         assert "child" not in st["hidden"]["npcs_by_node"]["n1"]
         assert st["hidden"]["current_mode"] == "exploring"
-        assert any("runs away" in event for event in result.events)
+        assert any("убегает" in event for event in result.events)
 
     def test_paladin_murder_with_cleric_punishes_then_fights(self, engine):
         st = make_state(hp=30, level=3)
@@ -440,7 +440,7 @@ class TestMurderTriggersHostility:
         assert st["hidden"]["faith"]["punishment_pending"] is False
         assert st["hidden"]["current_mode"] == "combat"
         assert st["hidden"]["combat_npc_role"] == "cleric"
-        assert any("gods demand a price" in e.lower()
+        assert any("боги требуют плату" in e.lower()
                    for e in result.events)
 
 
@@ -468,8 +468,8 @@ class TestCombatVictoryCrime:
         assert st["hidden"]["combat_npc_role"] is None
         assert st["hidden"]["current_mode"] == "exploring"
         combined = "\n".join(result.events)
-        assert "Your open work is lost." in combined
-        assert "Faith: killer" in combined
+        assert "Твоя незакрытая работа пропала." in combined
+        assert "Вера: убийца" in combined
 
     def test_killer_kills_guard_keeps_killer_from(self, engine):
         st, _graph = node_state(
@@ -539,7 +539,7 @@ class TestKillerK3DeadEnd:
         st["hidden"]["npcs_here"].append("cleric")
         st["hidden"]["npcs_by_node"]["n1"].append("cleric")
         labels = menu_labels(st, engine)
-        assert labels.get("talk_to_cleric") == "Approach the cleric"
+        assert labels.get("talk_to_cleric") == "Подойти к cleric"
         assert faith.can_talk_to(st, "cleric") is False
 
         talk(st, "cleric", engine, _rng(1))

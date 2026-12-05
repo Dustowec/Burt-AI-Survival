@@ -100,15 +100,15 @@ class TestTradeNoMoneyBlock:
         step_before = st["hidden"]["step"]
 
         first = execute_action(Action("dialog_buy_bread", "Buy bread"), st)
-        assert first.events[0].startswith("Error:")
+        assert first.events[0].startswith("Ошибка:")
         assert st["hidden"]["current_mode"] == "dialog"
 
         second = execute_action(Action("dialog_buy_fish", "Buy fish"), st)
-        assert second.events[0].startswith("Error:")
+        assert second.events[0].startswith("Ошибка:")
         assert st["hidden"]["current_mode"] == "dialog"
 
         third = execute_action(Action("dialog_buy_bread", "Buy bread"), st)
-        assert not third.events[0].startswith("Error:")
+        assert not third.events[0].startswith("Ошибка:")
         assert third.events[0] == trade.TRADE_NO_MONEY_TEXT
         assert third.inject == trade.TRADE_NO_MONEY_TEXT
         assert st["hidden"]["current_mode"] == "exploring"
@@ -180,8 +180,8 @@ class TestTradeBlockScope:
             Action("talk_to_merchant", "Talk to merchant"), st,
             rng=_rng_seq(4, 4), dialogue_engine=engine,
         )
-        assert result.events[0].startswith("Error:")
-        assert "will not talk to you today" in result.events[0]
+        assert result.events[0].startswith("Ошибка:")
+        assert "не станет с тобой говорить сегодня" in result.events[0]
         assert st["hidden"]["current_mode"] == "exploring"
 
     def test_other_trader_is_not_blocked(self, engine):
@@ -189,7 +189,7 @@ class TestTradeBlockScope:
         st["hidden"]["npcs_here"] = ["elder"]
         assert "talk_to_elder" in menu_keys(st, engine)
         result = open_dialog(st, "elder", engine)
-        assert not result.events[0].startswith("Error:")
+        assert not result.events[0].startswith("Ошибка:")
         assert st["hidden"]["current_mode"] == "dialog"
 
     def test_new_day_clears_block_and_counter(self, engine):
@@ -200,7 +200,7 @@ class TestTradeBlockScope:
 
         assert "talk_to_merchant" in menu_keys(st, engine)
         result = open_dialog(st, "merchant", engine)
-        assert not result.events[0].startswith("Error:")
+        assert not result.events[0].startswith("Ошибка:")
 
         # The next failed purchase starts a fresh counter.
         execute_action(Action("dialog_trade", "Trade"), st,
@@ -215,7 +215,7 @@ class TestTradeBlockExclusions:
         st = make_state(coin=0)
         open_shop(st, engine, role="elder")
         result = execute_action(Action("dialog_buy_staff", "Buy staff"), st)
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
         assert st["hidden"]["trade_buy_failures"] == {}
 
     def test_paid_room_does_not_count(self, engine):
@@ -224,7 +224,7 @@ class TestTradeBlockExclusions:
         result = execute_action(
             Action("dialog_buy_tavern_room", "Buy room"), st,
         )
-        assert result.events[0].startswith("Error:")
+        assert result.events[0].startswith("Ошибка:")
         assert st["hidden"]["trade_buy_failures"] == {}
 
     def test_sell_does_not_count(self, engine):

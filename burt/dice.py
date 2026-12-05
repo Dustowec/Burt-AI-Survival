@@ -419,7 +419,7 @@ def resolve_bad_movement_event(
         extra = rng()  # 1..6
         return BadMovementEventResult(
             event_type="trap",
-            description="You stepped into a trap.",
+            description="Ты наступил на ловушку.",
             extra_damage=extra,
         )
 
@@ -427,7 +427,7 @@ def resolve_bad_movement_event(
         extra = min(rng(), 3)  # 1..3
         return BadMovementEventResult(
             event_type="sprain",
-            description="You twisted your ankle.",
+            description="Ты подвернул ногу.",
             extra_damage=extra,
         )
 
@@ -435,14 +435,14 @@ def resolve_bad_movement_event(
         if is_dangerous:
             return BadMovementEventResult(
                 event_type="ambush",
-                description="You were ambushed!",
+                description="Ты попал в засаду!",
                 starts_combat=True,
             )
         # Safe location: fallback to trap
         extra = rng()  # 1..6
         return BadMovementEventResult(
             event_type="trap",
-            description="You stepped into a trap.",
+            description="Ты наступил на ловушку.",
             extra_damage=extra,
         )
 
@@ -499,7 +499,7 @@ def resolve_movement_event(
     if roll == 5:
         return MovementEventResult(
             event_type="loot",
-            description="You found some money.",
+            description="Ты находишь немного монет.",
             coin=1,
         )
 
@@ -508,7 +508,7 @@ def resolve_movement_event(
         mp_rest = min(rng(), mp_max)  # 1..2 capped by mp_max
         return MovementEventResult(
             event_type="blessing",
-            description="A blessing restores your vitality.",
+            description="Благословение восстанавливает твои силы.",
             hp_restore=hp_rest,
             mp_restore=mp_rest,
         )

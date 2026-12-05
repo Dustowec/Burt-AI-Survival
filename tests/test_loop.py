@@ -32,7 +32,7 @@ def make_state(mode="exploring", with_meta=True):
             "eat": True, "sleep_counter": 5, "date": "1 day",
             "effects": [],
             "location": {
-                "name": "Crossroads",
+                "name": "Перекрёсток",
                 "exits": ["north", "east", "south", "west"],
             },
             "inventory": [
@@ -215,7 +215,7 @@ class TestParseChoiceSynonyms:
 
     def _menu(self):
         return [
-            Action("osmotret", "Look around"),
+            Action("osmotret", "Осмотреться"),
             Action("go_north", "Go north"),
             Action("go_east", "Go east"),
             Action("search", "Search"),
@@ -254,7 +254,7 @@ class TestParseChoiceSynonyms:
 
     def test_eat_synonym(self):
         menu = [
-            Action("osmotret", "Look around"),
+            Action("osmotret", "Осмотреться"),
             Action("eat_food", "Eat food"),
         ]
         assert parse_choice("I eat the bread.", menu).key == "eat_food"
@@ -286,13 +286,13 @@ class TestExecuteActionExploring:
                                 rng=lambda: 4)
         assert st["hidden"]["current_node_id"] != "start"
         assert st["hidden"]["step"] == 1
-        assert st["visible"]["location"]["name"] == "Road"
+        assert st["visible"]["location"]["name"] == "Дорога"
         assert isinstance(result, ActionResult)
 
     def test_go_invalid_direction_returns_error(self):
         st = make_state()
         result = execute_action(Action("go_up", "Go"), st)
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
         assert st["hidden"]["step"] == 0
 
     def test_sleep_restores_hp_and_mp(self):
@@ -323,7 +323,7 @@ class TestExecuteActionExploring:
     def test_unknown_action_returns_error(self):
         st = make_state()
         result = execute_action(Action("teleport", "TP"), st)
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
 
 
 # ─── should_sleep ──────────────────────────────────────────
@@ -363,17 +363,17 @@ class TestErrorResult:
         r = error_result("boom")
         assert len(r.events) == 1
         assert "boom" in r.events[0]
-        assert "error" in r.events[0].lower()
+        assert "ошибка" in r.events[0].lower()
 
 
 # ─── _resolve_location_name ────────────────────────────────
 
 class TestResolveLocationName:
     def test_known_type_crossroads(self):
-        assert _resolve_location_name("crossroads", "start") == "Crossroads"
+        assert _resolve_location_name("crossroads", "start") == "Перекрёсток"
 
     def test_known_type_forest(self):
-        assert _resolve_location_name("forest", "forest_1") == "Forest"
+        assert _resolve_location_name("forest", "forest_1") == "Лес"
 
     def test_unknown_type_falls_back_to_node_id(self):
         assert _resolve_location_name("zxc", "node_42") == "node_42"
@@ -391,14 +391,14 @@ class TestOsmotretPunishment:
         st = make_state()
         r = execute_action(Action("osmotret", "Look"), st)
         assert st["visible"]["hp"] == 10
-        assert not any("branch" in e.lower() for e in r.events)
+        assert not any("ветка" in e.lower() for e in r.events)
 
     def test_second_osmotret_warns(self):
         st = make_state()
         execute_action(Action("osmotret", "Look"), st)
         r = execute_action(Action("osmotret", "Look"), st)
         assert st["visible"]["hp"] == 10
-        assert any("nothing has changed" in e.lower() for e in r.events)
+        assert any("ничего не изменилось" in e.lower() for e in r.events)
 
     def test_third_osmotret_damages(self):
         st = make_state()
@@ -407,7 +407,7 @@ class TestOsmotretPunishment:
         r = execute_action(Action("osmotret", "Look"), st)
         assert st["visible"]["hp"] == 9
         assert st["hidden"]["hp_raw"] == 9
-        assert any("branch" in e.lower() for e in r.events)
+        assert any("ветка" in e.lower() for e in r.events)
 
     def test_fourth_osmotret_damages_again(self):
         st = make_state()
@@ -415,7 +415,7 @@ class TestOsmotretPunishment:
             execute_action(Action("osmotret", "Look"), st)
         r = execute_action(Action("osmotret", "Look"), st)
         assert st["visible"]["hp"] == 8
-        assert any("branch" in e.lower() for e in r.events)
+        assert any("ветка" in e.lower() for e in r.events)
 
     def test_other_action_resets_counter(self):
         st = make_state()
@@ -424,7 +424,7 @@ class TestOsmotretPunishment:
         execute_action(Action("search", "Search"), st, rng=lambda: 3)
         r = execute_action(Action("osmotret", "Look"), st)
         assert st["visible"]["hp"] == 10
-        assert not any("nothing has changed" in e.lower() for e in r.events)
+        assert not any("ничего не изменилось" in e.lower() for e in r.events)
 
     def test_osmotret_can_kill(self):
         st = make_state()
@@ -782,7 +782,7 @@ class TestMovementFailureSingleEvent:
         assert st["visible"]["hp"] == 9
         assert not result.game_over
         all_events = " ".join(result.events)
-        assert "trap" in all_events.lower()
+        assert "ловушку" in all_events.lower()
         assert "lightning" not in all_events.lower()
 
     def test_fail_bad_can_kill(self):

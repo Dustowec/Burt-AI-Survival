@@ -46,7 +46,7 @@ async def test_tool_output_is_injected_into_next_prompt():
         pending = st["hidden"].get("pending_tool_output")
         assert pending is not None
         assert "[INVENTORY]" in pending
-        assert "Bread — 2pcs" in pending
+        assert "Bread — 2 шт." in pending
 
         await main.run_turn(st, [], rng=lambda: 4, dry_run=False)
 

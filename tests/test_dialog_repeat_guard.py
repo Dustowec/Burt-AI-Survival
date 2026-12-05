@@ -114,6 +114,6 @@ class TestDialogRepeatGuard:
             result = execute_action(
                 Action("dialog_exit", "Leave"), st, dialogue_engine=engine,
             )
-            assert result.events[0].startswith("Error:")
+            assert result.events[0].startswith("Ошибка:")
             assert st["hidden"]["current_mode"] == "dialog"
             assert st["visible"]["hp"] == hp_after_insult

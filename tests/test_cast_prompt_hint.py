@@ -11,7 +11,7 @@ from burt import loop, world
 from burt.combat import start_combat
 from burt.loop import Action
 
-HINT = "Your magic is ready: cast is in the menu."
+HINT = "Твоя магия готова: каст есть в меню."
 
 
 def _state() -> dict:
@@ -77,7 +77,7 @@ class TestCastHintFollowsMenu:
     def test_base_prompt_is_kept(self):
         menu = [Action(key="cast", label="Cast")]
         prompt = main._build_system_prompt(_state(), menu)
-        assert prompt.startswith("You are Burt.")
+        assert prompt.startswith("Ты — Бурт.")
 
 
 class TestMenuAndPromptAgree:

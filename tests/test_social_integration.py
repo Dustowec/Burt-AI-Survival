@@ -1,4 +1,4 @@
-﻿"""Social layer end-to-end — spec §32, §36, §18, §16.
+"""Social layer end-to-end — spec §32, §36, §18, §16.
 
 One flowing scenario: arrive in a village, meet an NPC, take a quest,
 kill the target, report back, gain reputation.
@@ -129,7 +129,7 @@ class TestFullLoop:
         result = execute_action(Action("dialog_quest", "Quest"), st,
                                 rng=_rng_seq(2, 4, 4, 4),
                                 dialogue_engine=engine)
-        assert "Quest complete" in "\n".join(result.events)
+        assert "Задание выполнено" in "\n".join(result.events)
         assert reputation.get(st, "elder") == before + 1
 
     def test_quest_log_lists_issued_quest(self, engine):

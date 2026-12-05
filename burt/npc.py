@@ -106,20 +106,20 @@ BONUS_BY_CATEGORY: dict[str, list[tuple[str, dict[str, Any]]]] = {
 
 # Raw bonus keys never reach the LLM: every type maps to a human line.
 BONUS_TEXTS: dict[str, str] = {
-    "bribe_accept": "The bribe succeeds.",
-    "bribe_discount": "The bribe succeeds, and the price softens.",
-    "trade_discount": "The trader lowers the price.",
-    "skill": "You feel your skill grow.",
-    "food": "They share some bread.",
-    "rumor": "They tell you a rumor.",
-    "extra_info": "They let slip something useful.",
-    "extra_goods": "They mention where to find better goods.",
-    "quest_discount": "They seem pleased with you.",
-    "quest_reward": "They seem pleased with you.",
-    "item": "They have nothing to spare right now.",
+    "bribe_accept": "Взятка сработала.",
+    "bribe_discount": "Взятка сработала, и цена смягчилась.",
+    "trade_discount": "Торговец снижает цену.",
+    "skill": "Ты чувствуешь, как растёт твой навык.",
+    "food": "С тобой делятся хлебом.",
+    "rumor": "Тебе рассказывают слух.",
+    "extra_info": "Он проговаривается о чём-то полезном.",
+    "extra_goods": "Он упоминает, где найти товар получше.",
+    "quest_discount": "Ты ему, похоже, понравился.",
+    "quest_reward": "Ты ему, похоже, понравился.",
+    "item": "У него сейчас нечего дать.",
 }
 
-UNKNOWN_BONUS_TEXT: str = "The conversation shifts in your favor."
+UNKNOWN_BONUS_TEXT: str = "Разговор поворачивается в твою пользу."
 
 
 def bonus_text(bonus: dict | None) -> str:
@@ -133,7 +133,7 @@ def bonus_text(bonus: dict | None) -> str:
     typ = bonus.get("type", "")
     if typ == "coins":
         amount = int(bonus.get("amount", 2))
-        return f"You get {amount} coins."
+        return f"Ты получаешь {amount} монет."
     text = BONUS_TEXTS.get(typ)
     if text is not None:
         return text

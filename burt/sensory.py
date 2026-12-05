@@ -38,16 +38,16 @@ __all__ = [
 # ---------------------------------------------------------------------
 
 _DIRECTIONS_RU = {
-    "north": "north",
-    "east": "east",
-    "south": "south",
-    "west": "west",
+    "north": "север",
+    "east": "восток",
+    "south": "юг",
+    "west": "запад",
 }
 
 _EFFECTS_RU = {
-    "blessed": "blessed",
-    "cursed": "cursed",
-    "poisoned": "poisoned",
+    "blessed": "благословение",
+    "cursed": "проклятие",
+    "poisoned": "отравление",
 }
 
 
@@ -80,7 +80,7 @@ def _format_state(visible: dict) -> str:
     lines.append(_format_hunger_sleep(visible))
 
     if config.SHOW_DATE:
-        lines.append(f"Date: {canonical_date(visible['date'])}")
+        lines.append(f"Дата: {canonical_date(visible['date'])}")
 
     faith_line = _format_faith(visible)
     if faith_line is not None:
@@ -97,8 +97,15 @@ def _format_faith(visible: dict) -> str | None:
     """§33: Burt sees only paladin / heretic / killer (neutral is hidden)."""
     status = visible.get("faith")
     if status in faith.STATUSES and status != faith.STATUS_NEUTRAL:
-        return f"Faith: {status}"
+        return f"Вера: {_FAITH_RU.get(status, status)}"
     return None
+
+
+_FAITH_RU = {
+    "paladin": "паладин",
+    "heretic": "еретик",
+    "killer": "убийца",
+}
 
 
 def _format_hp_mp(visible: dict) -> str:
@@ -122,30 +129,30 @@ def _format_level(visible: dict) -> str | None:
     level = int(visible["level"])
     xp = int(visible.get("xp", 0))
     inside, needed = progression.level_progress(level, xp)
-    return f"Level: {level} | XP: {inside}/{needed}"
+    return f"Уровень: {level} | Опыт: {inside}/{needed}"
 
 
 def _hp_qualitative(hp: int, hp_max: int) -> str:
     # §24: пороги 80% / 50% / 25%. Сравнение целочисленное,
     # без float — чтобы не поймать 79.999... вместо 80.
     if hp * 100 >= hp_max * 80:
-        return "fine"
+        return "хорошо"
     if hp * 100 >= hp_max * 50:
-        return "okay"
+        return "сносно"
     if hp * 100 >= hp_max * 25:
-        return "dangerous, low HP"
-    return "critical"
+        return "опасно, мало HP"
+    return "критически"
 
 
 def _format_hunger_sleep(visible: dict) -> str:
-    return "Fed: yes" if visible["eat"] else "Fed: no (hungry)"
+    return "Сыт: да" if visible["eat"] else "Сыт: нет (голоден)"
 
 
 def _format_effects(effects: list) -> str | None:
     if not effects:
         return None
     translated = [_EFFECTS_RU.get(e, e) for e in effects]
-    return "Effects: " + ", ".join(translated)
+    return "Эффекты: " + ", ".join(translated)
 
 
 # ---------------------------------------------------------------------
@@ -160,7 +167,7 @@ def _format_location(visible: dict) -> str:
     exits = loc.get("exits") or []
     if exits:
         ru = [_DIRECTIONS_RU.get(d, d) for d in exits]
-        lines.append("Exits: " + ", ".join(ru))
+        lines.append("Выходы: " + ", ".join(ru))
 
     return "\n".join(lines)
 
@@ -181,20 +188,20 @@ def format_inventory(visible: dict, header: str = "[INVENTORY]") -> str:
 
     lines.append("[HANDS]")
     if not hand_entries:
-        lines.append("empty")
+        lines.append("пусто")
     else:
         for slot, name, count in hand_entries:
             display = _capitalize_first(name)
-            lines.append(f"[{slot}] {display} — {count}pcs")
+            lines.append(f"[{slot}] {display} — {count} шт.")
 
     lines.append("")
     lines.append("[BACKPACK]")
     if not backpack:
-        lines.append("empty")
+        lines.append("пусто")
     else:
         for it in backpack:
             name = _capitalize_first(it["name"])
-            lines.append(f"{name} — {it['count']}pcs")
+            lines.append(f"{name} — {it['count']} шт.")
 
     return "\n".join(lines)
 
@@ -209,10 +216,10 @@ def format_status(visible: dict) -> str:
     if not isinstance(counter, int) or isinstance(counter, bool) or counter < 0:
         counter = 0
     counter = min(counter, config.DAY_STEPS)
-    lines.append(f"Sleep: {counter}/{config.DAY_STEPS}")
+    lines.append(f"Сон: {counter}/{config.DAY_STEPS}")
 
     effects = _format_effects(visible.get("effects") or [])
-    lines.append(effects if effects is not None else "Effects: none")
+    lines.append(effects if effects is not None else "Эффекты: нет")
     return "\n".join(lines)
 
 
@@ -221,11 +228,11 @@ def _format_inventory(visible: dict) -> str:
     lines = ["[HANDS]"]
     hand_entries, _ = hands.split_inventory(visible)
     if not hand_entries:
-        lines.append("empty")
+        lines.append("пусто")
         return "\n".join(lines)
     for slot, name, count in hand_entries:
         display = _capitalize_first(name)
-        lines.append(f"[{slot}] {display} — {count}pcs")
+        lines.append(f"[{slot}] {display} — {count} шт.")
     return "\n".join(lines)
 
 
@@ -244,9 +251,9 @@ def _format_wallet(visible: dict) -> str:
     w = visible.get("wallet") or {}
     coin = w.get("coin", 0)
     if coin:
-        lines.append(f"{coin} coin")
+        lines.append(f"{coin} монет")
     else:
-        lines.append("empty")
+        lines.append("пусто")
     return "\n".join(lines)
 
 
@@ -259,7 +266,7 @@ def _format_skills(visible: dict) -> str:
     skills = visible.get("skills_visible") or []
 
     if not skills:
-        lines.append("empty")
+        lines.append("пусто")
     else:
         for s in skills:
             lines.append(f"{s['name']} {s['level']}/{s['max']}")
@@ -309,7 +316,7 @@ def format_combat_report(combat: CombatState, burt: BurtStats) -> str:
             opponents.append(display)
             alive.append((e, display))
         else:
-            opponents.append(f"{display} (Dead)")
+            opponents.append(f"{display} (мёртв)")
 
     lines = ["[COMBAT]"]
     lines.append(_format_hp_mp({
@@ -318,8 +325,8 @@ def format_combat_report(combat: CombatState, burt: BurtStats) -> str:
         "mp": burt.mp,
         "mp_max": burt.mp_max,
     }))
-    lines.append("Enemy: " + ", ".join(opponents))
-    lines.append("Your turn.")
+    lines.append("Противники: " + ", ".join(opponents))
+    lines.append("Твой ход.")
 
     menu = _build_combat_menu_lines(alive, burt)
     if menu:
@@ -367,15 +374,15 @@ def _build_combat_menu_lines(
 
     menu: list[str] = []
     for _, display in alive:
-        menu.append(f"attack {display}")
+        menu.append(f"атаковать {display}")
 
-    menu.append("block")
+    menu.append("блок")
 
     any_no_flee = any(_is_no_flee(e) for e, _ in alive)
     if not any_no_flee:
-        menu.append("flee")
+        menu.append("бежать")
 
     if burt.spells_available:
-        menu.append("cast")
+        menu.append("каст")
 
     return menu

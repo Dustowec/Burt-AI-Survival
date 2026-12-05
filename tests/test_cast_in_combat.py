@@ -90,7 +90,7 @@ class TestBurtCast:
             events_llm=events_llm, events_tech=[],
         )
         assert enemy.alive is False
-        assert any("kills" in e.lower() for e in events_llm)
+        assert any("убивает" in e.lower() for e in events_llm)
 
     def test_cast_raises_without_spells(self):
         cs = start_combat(["wolf"], "burt")
@@ -128,7 +128,7 @@ class TestResolveRoundCast:
             cs, burt, "cast", None, rng=lambda: 6,
         )
         joined = " ".join(result.events_llm).lower()
-        assert "spell" in joined
+        assert "заклинание" in joined
 
     def test_cast_can_win_combat(self):
         cs = start_combat(["wolf"], "burt")
@@ -173,4 +173,4 @@ class TestCastViaExecuteAction:
         assert st["visible"]["mp"] == 2
         cs_after = CombatState.from_dict(st["hidden"]["combat"])
         assert cs_after.enemies[0].hp < enemy_hp_before
-        assert any("spell" in e.lower() for e in result.events)
+        assert any("заклинание" in e.lower() for e in result.events)

@@ -33,7 +33,7 @@ EFFECT_MODIFIER: dict[str, int] = {
 
 PREACHER_KEY = "preacher_event"
 PREACHER_EVENT_TYPE = "preacher"
-PREACHER_ENCOUNTER_TEXT = "You are lucky to meet a preacher."
+PREACHER_ENCOUNTER_TEXT = "Тебе повезло встретить проповедника."
 
 Rng = Callable[[], int]
 

@@ -65,7 +65,7 @@ class TestMovementEventsIntegration:
         result = execute_action(Action("go_north", "Go"), st, rng=rng)
         assert isinstance(result, ActionResult)
         assert st["visible"]["wallet"]["coin"] == 51
-        assert any("You found some money." in ev for ev in result.events)
+        assert any("Ты находишь немного монет." in ev for ev in result.events)
 
     def test_roll_6_full_hp_mp_washes_over(self):
         """Movement roll=6 at full HP/MP -> no restore, neutral text."""
@@ -78,8 +78,8 @@ class TestMovementEventsIntegration:
         assert st["hidden"]["hp_raw"] == 10
         assert st["visible"]["mp"] == 3
         assert st["hidden"]["mp_raw"] == 3
-        assert any("A blessing washes over you." in ev for ev in result.events)
-        assert not any("restores your vitality" in ev for ev in result.events)
+        assert any("Благословение омывает тебя." in ev for ev in result.events)
+        assert not any("восстанавливает твои силы" in ev for ev in result.events)
 
     def test_roll_6_wounded_restores(self):
         """Movement roll=6 with a real delta -> 'restores', HP/MP grow."""
@@ -93,7 +93,7 @@ class TestMovementEventsIntegration:
         result = execute_action(Action("go_north", "Go"), st, rng=rng)
         assert st["visible"]["hp"] > 7
         assert st["visible"]["mp"] > 2
-        assert any("A blessing restores your vitality." in ev
+        assert any("Благословение восстанавливает твои силы." in ev
                    for ev in result.events)
 
     def test_roll_3_or_4_no_positive_event(self):
@@ -119,7 +119,7 @@ class TestMovementEventsIntegration:
         assert st["hidden"]["combat"] is not None
         assert st["visible"]["wallet"]["coin"] == 50
         assert any("[COMBAT]" in ev for ev in result.events)
-        assert not any("You found some money." in ev for ev in result.events)
+        assert not any("Ты находишь немного монет." in ev for ev in result.events)
 
 class TestResolveMovementEvent:
     """Unit tests for dice.resolve_movement_event()."""
@@ -130,7 +130,7 @@ class TestResolveMovementEvent:
         assert r.coin == 1
         assert r.hp_restore == 0
         assert r.mp_restore == 0
-        assert r.description == "You found some money."
+        assert r.description == "Ты находишь немного монет."
 
     def test_roll_6_blessing_caps(self):
         """Blessing restore values capped by hp_max / mp_max."""

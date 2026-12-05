@@ -48,7 +48,7 @@ ENEMIES: dict[str, Enemy] = {
     # Tutorial monster: level < 2 only, 3 HP, 0-1 fists.
     "young_goblin": Enemy(
         key="young_goblin",
-        name="young goblin",
+        name="молодой гоблин",
         hp_max=3,
         damage_min=0,
         damage_max=1,
@@ -56,7 +56,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "goblin": Enemy(
         key="goblin",
-        name="goblin",
+        name="гоблин",
         hp_max=6,
         damage_min=1,
         damage_max=2,
@@ -64,7 +64,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "goblin_shaman": Enemy(
         key="goblin_shaman",
-        name="goblin_shaman",
+        name="шаман-гоблин",
         hp_max=8,
         damage_min=0,
         damage_max=1,
@@ -77,7 +77,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "wolf": Enemy(
         key="wolf",
-        name="wolf",
+        name="волк",
         hp_max=8,
         damage_min=1,
         damage_max=3,
@@ -86,7 +86,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "boar": Enemy(
         key="boar",
-        name="boar",
+        name="кабан",
         hp_max=12,
         damage_min=1,
         damage_max=3,
@@ -95,7 +95,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "bandit": Enemy(
         key="bandit",
-        name="bandit",
+        name="бандит",
         hp_max=10,
         damage_min=2,
         damage_max=4,
@@ -103,7 +103,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "bear": Enemy(
         key="bear",
-        name="bear",
+        name="медведь",
         hp_max=18,
         damage_min=5,
         damage_max=9,
@@ -112,7 +112,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "dragon": Enemy(
         key="dragon",
-        name="dragon",
+        name="дракон",
         hp_max=60,
         damage_min=16,
         damage_max=22,
@@ -128,7 +128,7 @@ ENEMIES: dict[str, Enemy] = {
     # identical to light in combat.py).
     "guard": Enemy(
         key="guard",
-        name="guard",
+        name="стражник",
         hp_max=15,
         damage_min=2,
         damage_max=4,
@@ -137,7 +137,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "cleric": Enemy(
         key="cleric",
-        name="cleric",
+        name="служитель",
         hp_max=25,
         damage_min=1,
         damage_max=3,
@@ -150,7 +150,7 @@ ENEMIES: dict[str, Enemy] = {
     ),
     "necromancer": Enemy(
         key="necromancer",
-        name="necromancer",
+        name="чернокнижник",
         hp_max=25,
         damage_min=1,
         damage_max=3,

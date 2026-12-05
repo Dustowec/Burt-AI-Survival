@@ -91,8 +91,8 @@ class TestHandsCore:
         )
         out = sensory.format_sensory_report(st["visible"])
         chunk = out[out.index("[HANDS]"):].split("[WALLET]")[0]
-        assert "[weapon] Sword — 1pcs" in chunk
-        assert "[item] Bread — 2pcs" in chunk
+        assert "[weapon] Sword — 1 шт." in chunk
+        assert "[item] Bread — 2 шт." in chunk
         assert "Mushrooms" not in chunk
         assert "Club" not in chunk
 
@@ -107,7 +107,7 @@ class TestHandsCore:
         out = sensory.format_inventory(st["visible"])
         assert "[INVENTORY]" in out
         assert "[BACKPACK]" in out
-        assert "Mushrooms — 5pcs" in out
+        assert "Mushrooms — 5 шт." in out
 
 
 class TestHandsCombat:

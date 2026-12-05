@@ -87,23 +87,23 @@ def force_bonus(monkeypatch, bonus: dict) -> None:
 
 class TestBonusText:
     @pytest.mark.parametrize("typ,expected", [
-        ("bribe_accept", "The bribe succeeds."),
-        ("bribe_discount", "The bribe succeeds, and the price softens."),
-        ("trade_discount", "The trader lowers the price."),
-        ("skill", "You feel your skill grow."),
-        ("food", "They share some bread."),
-        ("rumor", "They tell you a rumor."),
-        ("extra_info", "They let slip something useful."),
-        ("extra_goods", "They mention where to find better goods."),
-        ("quest_discount", "They seem pleased with you."),
-        ("quest_reward", "They seem pleased with you."),
-        ("item", "They have nothing to spare right now."),
+        ("bribe_accept", "Взятка сработала."),
+        ("bribe_discount", "Взятка сработала, и цена смягчилась."),
+        ("trade_discount", "Торговец снижает цену."),
+        ("skill", "Ты чувствуешь, как растёт твой навык."),
+        ("food", "С тобой делятся хлебом."),
+        ("rumor", "Тебе рассказывают слух."),
+        ("extra_info", "Он проговаривается о чём-то полезном."),
+        ("extra_goods", "Он упоминает, где найти товар получше."),
+        ("quest_discount", "Ты ему, похоже, понравился."),
+        ("quest_reward", "Ты ему, похоже, понравился."),
+        ("item", "У него сейчас нечего дать."),
     ])
     def test_table(self, typ, expected):
         assert bonus_text({"type": typ}) == expected
 
     def test_coins_text(self):
-        assert bonus_text({"type": "coins", "amount": 2}) == "You get 2 coins."
+        assert bonus_text({"type": "coins", "amount": 2}) == "Ты получаешь 2 монет."
 
     def test_none(self):
         assert bonus_text(None) == ""
@@ -123,7 +123,7 @@ class TestMechanics:
         )
         text = "\n".join(result.events)
         assert st["visible"]["wallet"]["coin"] == 52
-        assert "You get 2 coins." in text
+        assert "Ты получаешь 2 монет." in text
         assert "Bonus:" not in text
 
     def test_food_bonus_adds_bread_and_hides_key(self, engine, monkeypatch):
@@ -136,7 +136,7 @@ class TestMechanics:
         )
         text = "\n".join(result.events)
         assert {"name": "bread", "count": 1} in st["visible"]["inventory"]
-        assert "They share some bread." in text
+        assert "С тобой делятся хлебом." in text
         assert "Bonus:" not in text
 
     def test_bribe_accept_text_and_cost(self, engine, monkeypatch):
@@ -149,7 +149,7 @@ class TestMechanics:
         )
         text = "\n".join(result.events)
         assert st["visible"]["wallet"]["coin"] == 46  # -4 coin
-        assert "The bribe succeeds." in text
+        assert "Взятка сработала." in text
         assert "Bonus:" not in text
 
     def test_unknown_bonus_does_not_break(self, engine, monkeypatch):

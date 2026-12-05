@@ -31,26 +31,27 @@ def _classify_event(text: str) -> str:
     """Classify an event string into a category.
 
     Categories:
-    - "ambush": contains "Ambush!"
-    - "enemy": contains enemy name + hit/missed (but not "You")
-    - "burt": starts with "You " or contains "Your "
+    - "ambush": contains "Засада!"
+    - "enemy": contains enemy name + hit/missed (but not "Ты")
+    - "burt": starts with "Ты " or contains "Твоё "
     - "report": contains "[COMBAT]"
     - "other": everything else
     """
-    if "Ambush!" in text:
+    if "Засада!" in text:
         return "ambush"
     if "[COMBAT]" in text:
         return "report"
-    if text.startswith("You ") or text.startswith("Your "):
+    if text.startswith("Ты ") or text.startswith("Твоё "):
         return "burt"
-    # Enemy events contain enemy name patterns like "wolf", "goblin", etc.
-    # and hit/miss indicators, but NOT "You "
-    if any(name in text.lower() for name in ("wolf", "goblin", "bandit",
-                                               "boar", "bear", "dragon",
-                                               "shaman")):
-        if any(kw in text.lower() for kw in ("hit", "miss", "hurls",
-                                               "breathes", "struck",
-                                               "block", "fled", "dead")):
+    # Enemy events contain enemy names (now Russian) and hit/miss markers,
+    # but NOT "Ты ".
+    if any(name in text.lower() for name in ("волк", "гоблин", "бандит",
+                                               "кабан", "медведь", "дракон",
+                                               "шаман", "стражник", "служитель",
+                                               "чернокнижник")):
+        if any(kw in text.lower() for kw in ("попадает", "промах", "метает",
+                                               "дышит", "атакует",
+                                               "блок", "сбежал", "мёртв")):
             return "enemy"
     return "other"
 

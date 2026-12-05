@@ -223,10 +223,10 @@ class TestSearchCounter:
         increment_search_counter(st)  # count = 2
         has_pen, msg = check_search_penalty(st)
         assert has_pen
-        assert "Divine spit" in msg
+        assert "Божественная кара" in msg
         has_pen, msg = check_search_penalty(st)
         assert has_pen
-        assert "Divine spit" in msg
+        assert "Божественная кара" in msg
 
 
 class TestSyncPoisoned:

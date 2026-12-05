@@ -68,7 +68,7 @@ class TestMicroEventText:
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([2, 1, 2]),
         )
-        assert res.inject == "You stumbled over a sharp stone."
+        assert res.inject == "Ты споткнулся о острый камень."
         assert st["visible"]["hp"] == 8
 
     def test_fail_tree(self):
@@ -76,14 +76,14 @@ class TestMicroEventText:
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([2, 2, 1]),
         )
-        assert res.inject == "You hit a fallen log."
+        assert res.inject == "Ты налетел на поваленное дерево."
 
     def test_fail_lightning(self):
         st = _state()
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([2, 3, 1]),
         )
-        assert res.inject == "Lightning struck you."
+        assert res.inject == "В тебя ударила молния."
 
     def test_fail_god_wrath(self):
         st = _state()
@@ -91,7 +91,7 @@ class TestMicroEventText:
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([2, 4]),
         )
-        assert res.inject == "The gods punish you."
+        assert res.inject == "Боги наказывают тебя."
         assert st["visible"]["hp"] == 9
 
     def test_texts_have_no_numbers(self):
@@ -109,14 +109,14 @@ class TestBadEventText:
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([1, 1, 2]),
         )
-        assert res.inject == "You stepped into a trap."
+        assert res.inject == "Ты наступил на ловушку."
 
     def test_sprain(self):
         st = _state()
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([1, 2, 1]),
         )
-        assert res.inject == "You twisted your ankle."
+        assert res.inject == "Ты подвернул ногу."
 
     def test_nothing_has_no_inject(self):
         st = _state()
@@ -133,7 +133,7 @@ class TestBadEventText:
             Action("go_north", "Go north"), st,
             rng=_seq([1, 3, 1, 1, 4]),
         )
-        assert res.inject == "You fell into an ambush."
+        assert res.inject == "Ты попал в засаду."
 
     def test_ambush_falls_back_to_trap_when_safe(self):
         st = _state(loc_type="crossroads")
@@ -141,7 +141,7 @@ class TestBadEventText:
         res = loop.execute_action(
             Action("go_north", "Go north"), st, rng=_seq([1, 3, 2]),
         )
-        assert res.inject == "You stepped into a trap."
+        assert res.inject == "Ты наступил на ловушку."
 
 
 class TestOtherActionsHaveNoInject:
@@ -168,14 +168,14 @@ class TestRunTurnInjection:
         with patch.object(
             main.loop, "execute_action",
             return_value=ActionResult(events=[], game_over=False,
-                                      inject="Lightning struck you."),
+                                      inject="В тебя ударила молния."),
         ), patch.object(main.llm_client, "call_llm", new=fake):
             asyncio.run(main.run_turn(st, [], rng=lambda: 4, dry_run=False))
             asyncio.run(main.run_turn(st, [], rng=lambda: 4, dry_run=False))
 
         prompt = captured["user"]
-        assert prompt.startswith("Lightning struck you.")
-        assert prompt.index("Lightning struck you.") < prompt.index("[STATE]")
+        assert prompt.startswith("В тебя ударила молния.")
+        assert prompt.index("В тебя ударила молния.") < prompt.index("[STATE]")
 
     def test_event_is_shown_once(self):
         prompts = []
@@ -188,7 +188,7 @@ class TestRunTurnInjection:
         def fake_execute(action, state, rng=None, dialogue_engine=None):
             seen["n"] += 1
             # The event happens on the first turn only.
-            inject = "Lightning struck you." if seen["n"] == 1 else None
+            inject = "В тебя ударила молния." if seen["n"] == 1 else None
             return ActionResult(events=[], game_over=False, inject=inject)
 
         st = _state()
@@ -201,9 +201,9 @@ class TestRunTurnInjection:
                 )
 
         # Turn 2 shows the reason once; turn 3 is a plain report again.
-        assert prompts[1].startswith("Lightning struck you.")
+        assert prompts[1].startswith("В тебя ударила молния.")
         assert prompts[2].startswith("[STATE]")
-        assert "Lightning struck you." not in prompts[2]
+        assert "В тебя ударила молния." not in prompts[2]
 
     def test_no_inject_means_plain_report(self):
         captured = {}

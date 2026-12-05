@@ -68,12 +68,12 @@ class TestStrictParser:
     def test_invalid_number(self):
         action, reason = parse_choice_strict("CHOICE: 99", self._actions())
         assert action is None
-        assert "invalid CHOICE" in reason
+        assert "неверный CHOICE" in reason
 
     def test_no_choice_line(self):
         action, reason = parse_choice_strict("I walk north.", self._actions())
         assert action is None
-        assert "no CHOICE" in reason
+        assert "нет строки CHOICE" in reason
 
 
 class TestFallbackAction:

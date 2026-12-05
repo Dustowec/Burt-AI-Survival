@@ -1,4 +1,4 @@
-﻿"""Full tools menu — spec §26.
+"""Full tools menu — spec §26.
 
 Contract:
 - free tools: quest_log / inventory / status / diary;
@@ -154,11 +154,11 @@ class TestMenuPresence:
 
     def test_labels(self):
         actions = menu_map(make_state())
-        assert actions["quest_log"].label == "Quest log"
-        assert actions["inventory"].label == "Inventory"
-        assert actions["status"].label == "Status"
-        assert actions["diary"].label == "Diary"
-        assert actions["map"].label == "Map"
+        assert actions["quest_log"].label == "Журнал заданий"
+        assert actions["inventory"].label == "Инвентарь"
+        assert actions["status"].label == "Статус"
+        assert actions["diary"].label == "Дневник"
+        assert actions["map"].label == "Карта"
 
     def test_tool_keys_constant(self):
         assert TOOL_KEYS == frozenset(TOOLS)
@@ -185,8 +185,8 @@ class TestToolOutput:
         result = execute_action(Action("inventory", "Inventory"), st)
         text = "\n".join(result.events)
         assert "[INVENTORY]" in text
-        assert "Bread — 2pcs" in text
-        assert "Water — 1pcs" in text
+        assert "Bread — 2 шт." in text
+        assert "Water — 1 шт." in text
 
     def test_inventory_empty(self):
         st = make_state()
@@ -194,7 +194,7 @@ class TestToolOutput:
             Action("inventory", "Inventory"), st,
         ).events)
         assert "[INVENTORY]" in text
-        assert "empty" in text
+        assert "пусто" in text
 
     def test_status(self):
         st = make_state()
@@ -207,11 +207,11 @@ class TestToolOutput:
         ).events)
         assert "[STATUS]" in text
         assert "HP: 7/10 | MP: 2/3" in text
-        assert "Fed: no (hungry)" in text
-        assert "Sleep: 5/20" in text
-        assert "Effects: blessed" in text
+        assert "Сыт: нет (голоден)" in text
+        assert "Сон: 5/20" in text
+        assert "Эффекты: благословение" in text
         effects_line = next(
-            line for line in text.splitlines() if line.startswith("Effects:")
+            line for line in text.splitlines() if line.startswith("Эффекты:")
         )
         assert "3" not in effects_line
 
@@ -220,7 +220,7 @@ class TestToolOutput:
         text = "\n".join(execute_action(
             Action("status", "Status"), st,
         ).events)
-        assert "Effects: none" in text
+        assert "Эффекты: нет" in text
 
     def test_diary(self):
         st = make_state()
@@ -236,7 +236,7 @@ class TestToolOutput:
         text = "\n".join(execute_action(
             Action("diary", "Diary"), st,
         ).events)
-        assert "You have no diary entry." in text
+        assert "У тебя нет записи в дневнике." in text
 
     def test_quest_log_still_works(self):
         st = make_state()
@@ -244,7 +244,7 @@ class TestToolOutput:
             Action("quest_log", "Quest log"), st,
         ).events)
         assert "[QUESTS]" in text
-        assert "No open quests" in text
+        assert "Открытых заданий нет" in text
 
     def test_map_tool(self):
         st = make_state()

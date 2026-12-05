@@ -173,13 +173,13 @@ class TestAttack:
         result = loop.execute_action(
             _attack_action("no_such_enemy"), state, lambda: 5,
         )
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
 
     def test_attack_dead_target_returns_error(self):
         state, e = _state_with_one_enemy()
         state["hidden"]["combat"]["enemies"][0]["alive"] = False
         result = loop.execute_action(_attack_action(e.id), state, lambda: 5)
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
 
 
 # ─── блок ──────────────────────────────────────────────────
@@ -190,7 +190,7 @@ class TestBlock:
         result = loop.execute_action(
             loop.Action(key="block", label="Block"), state, _rng_from([5]),
         )
-        assert any("defensive" in ev.lower() or "block" in ev.lower() for ev in result.events)
+        assert any("оборонительную" in ev.lower() or "блок" in ev.lower() for ev in result.events)
 
     def test_block_combat_continues(self):
         state, _ = _state_with_one_enemy()
@@ -211,7 +211,7 @@ class TestFlee:
         )
         assert state["hidden"]["combat"] is None
         assert state["hidden"]["current_mode"] == "exploring"
-        assert any("fled" in ev.lower() or "flee" in ev.lower() for ev in result.events)
+        assert any("сбежал" in ev.lower() or "бежать" in ev.lower() for ev in result.events)
 
     def test_flee_fail_keeps_combat(self):
         state, _ = _state_with_one_enemy()
@@ -232,7 +232,7 @@ class TestFlee:
         result = loop.execute_action(
             loop.Action(key="flee", label="Flee"), state, _rng_from([5]),
         )
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
 
 
 # ─── смерть Бурта ──────────────────────────────────────────
@@ -331,14 +331,14 @@ class TestErrors:
         result = loop.execute_action(
             _attack_action("x"), state, lambda: 5,
         )
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
 
     def test_unknown_action_in_combat_returns_error(self):
         state, _ = _state_with_one_enemy()
         result = loop.execute_action(
             loop.Action(key="teleport", label="TP"), state, lambda: 5,
         )
-        assert any("error" in ev.lower() for ev in result.events)
+        assert any("ошибка" in ev.lower() for ev in result.events)
 
 
 # ─── rng по умолчанию ──────────────────────────────────────

@@ -14,26 +14,26 @@ def _visible():
 class TestFaithStatusLine:
     def test_neutral_is_hidden(self):
         report = sensory.format_sensory_report(_visible())
-        assert "Faith:" not in report
+        assert "Вера:" not in report
 
     def test_paladin_is_visible(self):
         st = main.make_new_state(life=1)
         faith.set_status(st, faith.STATUS_PALADIN)
         report = sensory.format_sensory_report(st["visible"])
-        assert "Faith: paladin" in report
+        assert "Вера: паладин" in report
 
     def test_killer_is_visible(self):
         st = main.make_new_state(life=1)
         faith.set_status(st, faith.STATUS_KILLER, faith.STATUS_HERETIC)
         report = sensory.format_sensory_report(st["visible"])
-        assert "Faith: killer" in report
+        assert "Вера: убийца" in report
         faith_line = next(
-            line for line in report.splitlines() if line.startswith("Faith:")
+            line for line in report.splitlines() if line.startswith("Вера:")
         )
-        assert faith_line == "Faith: killer"
+        assert faith_line == "Вера: убийца"
 
     def test_heretic_is_visible(self):
         st = main.make_new_state(life=1)
         faith.set_status(st, faith.STATUS_HERETIC)
         report = sensory.format_sensory_report(st["visible"])
-        assert "Faith: heretic" in report
+        assert "Вера: еретик" in report

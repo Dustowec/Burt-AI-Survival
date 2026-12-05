@@ -296,13 +296,13 @@ async def _write_diary(state: dict, day_log: list[dict]) -> None:
     hidden = state["hidden"]
     day = hidden.get("day", 1)
     previous = hidden.get("diary")
-    prev_text = previous if previous else "(no previous entry)"
+    prev_text = previous if previous else "(прошлой записи нет)"
     body = _format_day_log(day_log)
     user_msg = (
-        f"Day {day}.\n\n"
-        f"Your previous entry: {prev_text}\n\n"
-        f"Today's events:\n{body}\n\n"
-        f"Write your diary entry for today."
+        f"День {day}.\n\n"
+        f"Твоя прошлая запись: {prev_text}\n\n"
+        f"События сегодня:\n{body}\n\n"
+        f"Напиши свою запись в дневнике на сегодня."
     )
     answer, _ = await llm_client.call_llm(
         prompts.DIARY_PROMPT, user_msg, [],
@@ -319,9 +319,9 @@ async def _write_epitaph(
     hidden = state["hidden"]
     days = hidden.get("day", 1)
     diary = hidden.get("diary")
-    user_msg = f"You lived {days} days. You died from {cause}."
+    user_msg = f"Ты прожил {days} дней. Ты умер от {cause}."
     if diary:
-        user_msg += f"\n\nYour last diary entry:\n{diary}"
+        user_msg += f"\n\nТвоя последняя запись в дневнике:\n{diary}"
     answer, _ = await llm_client.call_llm(
         prompts.SPIRIT_PROMPT, user_msg, [],
     )
@@ -348,7 +348,7 @@ async def _write_memory_summary(
 
     # Собираем все эпитафии
     user_msg = "\n\n".join(
-        f"Life {e['life']} ({e['days']} days, {e['cause']}):\n{e['epitaph']}"
+        f"Жизнь {e['life']} ({e['days']} дней, {e['cause']}):\n{e['epitaph']}"
         for e in epitaphs
     )
 
@@ -372,7 +372,7 @@ def _build_system_prompt(state: dict, menu: list | None = None) -> str:
     """
     base = prompts.BURT_SYSTEM_PROMPT
     if menu and any(a.key == "cast" for a in menu):
-        base += "\n\nYour magic is ready: cast is in the menu."
+        base += "\n\nТвоя магия готова: каст есть в меню."
     return base
 
 
@@ -473,7 +473,7 @@ async def run_turn(
     if inject_text:
         report = f"{inject_text}\n\n{report}"
     if hp_lost > 0:
-        report = f"You take {hp_lost} damage from poison.\n\n" + report
+        report = f"Ты получаешь {hp_lost} урона от яда.\n\n" + report
 
     # -- 1a. §26: the previous free tool result (ReAct observation) --
     pending_tool = hidden.pop("pending_tool_output", None)
@@ -484,17 +484,17 @@ async def run_turn(
     if hidden.get("injected_day", 0) != hidden.get("day", 1):
         if hidden.get("diary_skipped_today", False):
             report += (
-                "\n\nYou are punished by the gods of oblivion "
-                "for irresponsibility."
+                "\n\nБоги забвения наказывают тебя "
+                "за безответственность."
             )
             hidden["diary_skipped_today"] = False
         elif hidden.get("diary"):
-            report += f"\n\nYour last diary entry:\n{hidden['diary']}"
+            report += f"\n\nТвоя последняя запись в дневнике:\n{hidden['diary']}"
         # Hard morning order: read the diary, the quest log and the
         # inventory before moving (step 0 of a new day).
         report += (
-            "\n\nCHECK YOUR DIARY!!! "
-            "Check your diary, quest log and inventory before you move."
+            "\n\nПРОВЕРЬ СВОЙ ДНЕВНИК!!! "
+            "Проверь дневник, журнал заданий и инвентарь перед тем, как идти."
         )
         hidden["injected_day"] = hidden.get("day", 1)
 
@@ -508,18 +508,18 @@ async def run_turn(
         summary = meta.get("memory_summary")
         parts: list[str] = []
         if memory:
-            parts.append(f"You remember your past life:\n{memory}")
+            parts.append(f"Ты помнишь свою прошлую жизнь:\n{memory}")
         if summary:
-            parts.append(f"Across all your lives you understood:\n{summary}")
+            parts.append(f"За все свои жизни ты понял:\n{summary}")
         if parts:
             report += "\n\n" + "\n\n".join(parts)
             hidden["memory_injected"] = True
 
     # -- 2. Hunger / sleep injection ------------------------------
     if hunger.should_inject_hunger(step, visible.get("eat", False)):
-        report += "\n\nYou are hungry."
+        report += "\n\nТы голоден."
     if sleep_mod.should_inject_tired(step):
-        report += "\n\nYou are tired." if step < 20 else "\n\nYou are very tired."
+        report += "\n\nТы устал." if step < 20 else "\n\nТы очень устал."
 
     # -- 2b. Repetition signal ------------------------------------
     same = hidden.get("same_action_count", 0)

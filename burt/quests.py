@@ -455,11 +455,11 @@ def quest_can_give(role: str, state: dict) -> bool:
 def quest_give(quest_id: str, role: str, state: dict,
                force: bool = False) -> tuple[bool, str]:
     if not force and not quest_can_give(role, state):
-        return (False, "cannot give quest")
+        return (False, "нельзя выдать задание")
 
     templates = _load_templates()
     if quest_id not in templates:
-        return (False, "unknown quest")
+        return (False, "неизвестное задание")
 
     tpl = templates[quest_id]
     hidden = state.setdefault("hidden", {})
@@ -493,20 +493,20 @@ def quest_give(quest_id: str, role: str, state: dict,
         hidden.setdefault("quests_issued_today", {})
         hidden["quests_issued_today"][current_node] = hidden["quests_issued_today"].get(current_node, 0) + 1
     hidden.setdefault("quests_raw", []).append(_quest_to_dict(q))
-    return (True, f"Quest given: {q.title}")
+    return (True, f"Задание получено: {q.title}")
 
 
 def quest_progress(quest_id: str, amount: int, state: dict) -> tuple[bool, str]:
     q = quest_get_active(quest_id, state)
     if q is None:
-        return (False, "no active quest")
+        return (False, "нет активного задания")
 
     if q.type != "help":
         if q.type == "deliver":
-            return (False, "deliver has no progress")
+            return (False, "у доставки нет прогресса")
         if q.type == "deceive":
-            return (False, "use try_deceive")
-        return (False, "cannot progress this quest type")
+            return (False, "используй try_deceive")
+        return (False, "нельзя продвинуть этот тип задания")
 
     q.progress += amount
     hidden = state.setdefault("hidden", {})
@@ -524,7 +524,7 @@ def try_deceive(npc_role: str, node_id: str, state: dict) -> tuple[bool, str]:
 
     attempts = hidden.setdefault("quest_deceive_attempts", {})
     if key in attempts:
-        return (False, "already tried to deceive this NPC")
+        return (False, "этого NPC уже пытались обмануть")
 
     roll = dice.roll_d6()
     penalties = hidden.get("deceit_penalty_until", {})
@@ -539,7 +539,7 @@ def try_deceive(npc_role: str, node_id: str, state: dict) -> tuple[bool, str]:
                 if d.get("id") == deceive_quest.id:
                     d["progress"] = deceive_quest.progress
                     break
-        return (True, "deception succeeded")
+        return (True, "обман удался")
     else:
         # Cooldown check
         penalty_until = penalties.get(npc_role)
@@ -550,13 +550,13 @@ def try_deceive(npc_role: str, node_id: str, state: dict) -> tuple[bool, str]:
             hidden["deceit_penalty_until"] = penalties
         attempts[key] = True
         hidden["quest_deceive_attempts"] = attempts
-        return (False, "deception failed")
+        return (False, "обман не удался")
 
 
 def quest_complete(quest_id: str, state: dict) -> tuple[bool, str]:
     q = quest_get_active(quest_id, state)
     if q is None:
-        return (False, "no active quest")
+        return (False, "нет активного задания")
 
     hidden = state.setdefault("hidden", {})
     current_day = hidden.get("day", 1)
@@ -588,18 +588,18 @@ def quest_complete(quest_id: str, state: dict) -> tuple[bool, str]:
                     d["status"] = "completed"
                     break
             _advance_chain(q, state)
-            return (True, "quest completed")
+            return (True, "задание выполнено")
         else:
             # §33: chain steps are strict (no partial acceptance).
             if q.chain is not None:
-                return (False, "need to finish")
+                return (False, "нужно завершить")
             # Partial: roll d6
             roll = dice.roll_d6()
             if roll <= 2:
                 quest_fail(quest_id, state)
-                return (False, "partial failure")
+                return (False, "частичный провал")
             elif roll <= 4:
-                return (False, "need to finish")
+                return (False, "нужно завершить")
             else:
                 # Accept partial
                 _apply_deliver_items(state, deliver_items)
@@ -609,7 +609,7 @@ def quest_complete(quest_id: str, state: dict) -> tuple[bool, str]:
                         d["status"] = "completed"
                         break
                 _advance_chain(q, state)
-                return (True, "accepted partially")
+                return (True, "принято частично")
 
     else:
         # help / deceive / chain
@@ -620,17 +620,17 @@ def quest_complete(quest_id: str, state: dict) -> tuple[bool, str]:
                     d["status"] = "completed"
                     break
             _advance_chain(q, state)
-            return (True, "quest completed")
+            return (True, "задание выполнено")
         else:
             # §33: chain steps are strict (no partial acceptance).
             if q.chain is not None:
-                return (False, "need to finish")
+                return (False, "нужно завершить")
             roll = dice.roll_d6()
             if roll <= 2:
                 quest_fail(quest_id, state)
-                return (False, "partial failure")
+                return (False, "частичный провал")
             elif roll <= 4:
-                return (False, "need to finish")
+                return (False, "нужно завершить")
             else:
                 q.status = "completed"
                 for d in hidden.get("quests_raw", []):
@@ -638,13 +638,13 @@ def quest_complete(quest_id: str, state: dict) -> tuple[bool, str]:
                         d["status"] = "completed"
                         break
                 _advance_chain(q, state)
-                return (True, "accepted partially")
+                return (True, "принято частично")
 
 
 def quest_fail(quest_id: str, state: dict) -> tuple[bool, str]:
     q = quest_get_active(quest_id, state)
     if q is None:
-        return (False, "no active quest")
+        return (False, "нет активного задания")
 
     q.status = "failed"
     hidden = state.setdefault("hidden", {})
@@ -665,7 +665,7 @@ def quest_fail(quest_id: str, state: dict) -> tuple[bool, str]:
 
     # §33: a failed role quest resets the paladin K2 counter.
     faith.on_quest_failed(state)
-    return (True, "quest failed")
+    return (True, "задание провалено")
 
 
 def expire_blockades(state: dict) -> None:

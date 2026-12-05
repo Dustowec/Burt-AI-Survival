@@ -182,7 +182,7 @@ class TestEpitaphInjectedInNewLifeReport:
         rng = lambda: 4
         result = await run_turn(state, [], rng, dry_run=True)
 
-        assert "You remember your past life" in result.sensory_report
+        assert "Ты помнишь свою прошлую жизнь" in result.sensory_report
         assert "I died in battle" in result.sensory_report
 
 

@@ -1,4 +1,4 @@
-﻿"""Quest log tool — spec §18, §26.
+"""Quest log tool — spec §18, §26.
 
 The quest log is a free tool: it shows active quests as plain text and does
 not advance the day counter. The quest giver stays hidden (§18): Burt
@@ -85,7 +85,7 @@ class TestQuestLogOutput:
         st = make_state()
         result = execute_action(Action("quest_log", "Quest log"), st, rng=_rng_seq(4))
         text = "\n".join(result.events)
-        assert "No open quests" in text
+        assert "Открытых заданий нет" in text
 
     def test_quest_log_does_not_advance_step(self):
         st = make_state()
@@ -98,7 +98,7 @@ class TestQuestLogOutput:
         quests.quest_give("elder_1", "elder", st)
         result = execute_action(Action("quest_log", "Quest log"), st, rng=_rng_seq(4))
         text = "\n".join(result.events)
-        assert "Fangs of the Wolves" in text
+        assert "Клыки волков" in text
 
     def test_quest_log_hides_giver(self):
         st = make_state()
@@ -114,7 +114,7 @@ class TestQuestLogOutput:
         st["hidden"]["quests_raw"][0]["deadline_day"] = 8
         result = execute_action(Action("quest_log", "Quest log"), st, rng=_rng_seq(4))
         text = "\n".join(result.events)
-        assert "5 days left" in text
+        assert "осталось дней: 5" in text
 
     def test_quest_log_shows_inventory_progress(self):
         st = make_state()
@@ -129,4 +129,4 @@ class TestQuestLogOutput:
         quests.quest_give("elder_1", "elder", st)
         st["hidden"]["quests_raw"][0]["status"] = "completed"
         result = execute_action(Action("quest_log", "Quest log"), st, rng=_rng_seq(4))
-        assert "No open quests" in "\n".join(result.events)
+        assert "Открытых заданий нет" in "\n".join(result.events)

@@ -87,21 +87,29 @@ class CombatStart:
 
 # Location name mapping
 _LOCATION_NAMES = {
-    'crossroads': 'Crossroads',
-    'thicket': 'Thicket',
-    'forest': 'Forest',
-    'field': 'Field',
-    'steppe': 'Steppe',
-    'swamp': 'Swamp',
-    'river': 'River',
-    'road': 'Road',
-    'village': 'Village',
-    'temple': 'Temple',
-    'dungeon': 'Dungeon',
+    'crossroads': 'Перекрёсток',
+    'thicket': 'Заросль',
+    'forest': 'Лес',
+    'field': 'Поле',
+    'steppe': 'Степь',
+    'swamp': 'Болото',
+    'river': 'Река',
+    'road': 'Дорога',
+    'village': 'Деревня',
+    'temple': 'Храм',
+    'dungeon': 'Подземелье',
 }
 
 DIRECTIONS = ("north", "east", "south", "west")
 COMBAT_ACTIONS = frozenset({"attack", "block", "flee"})
+
+# Направления для меток меню («Идти на север»).
+_DIRECTIONS_LABEL_RU = {
+    "north": "на север",
+    "east": "на восток",
+    "south": "на юг",
+    "west": "на запад",
+}
 SLEEP_THRESHOLD = 20
 CRITICAL_HP_RATIO = 0.25
 
@@ -124,40 +132,55 @@ TOOL_KEYS: frozenset[str] = frozenset({
 })
 
 _TOOL_LABELS: dict[str, str] = {
-    "quest_log": "Quest log",
-    "inventory": "Inventory",
-    "status": "Status",
-    "diary": "Diary",
-    "map": "Map",
+    "quest_log": "Журнал заданий",
+    "inventory": "Инвентарь",
+    "status": "Статус",
+    "diary": "Дневник",
+    "map": "Карта",
+}
+
+# §12: русские метки диалоговых категорий (ключи остаются английскими).
+_DIALOG_CATEGORY_LABELS: dict[str, str] = {
+    "truth": "Правда",
+    "polite": "Вежливо",
+    "lie": "Солгать",
+    "threat": "Угрожать",
+    "charm": "Льстить",
+    "trade": "Торговля",
+    "bribe": "Подкупить",
+    "quest": "Задание",
+    "train": "Обучение",
+    "deception": "Обман",
+    "exit": "Уйти",
 }
 
 # §11: why Burt did not get where he was going. Reason only, no numbers.
 _MICRO_EVENT_TEXT = {
-    "stone": "You stumbled over a sharp stone.",
-    "tree": "You hit a fallen log.",
-    "lightning": "Lightning struck you.",
-    "god_wrath": "The gods punish you.",
+    "stone": "Ты споткнулся о острый камень.",
+    "tree": "Ты налетел на поваленное дерево.",
+    "lightning": "В тебя ударила молния.",
+    "god_wrath": "Боги наказывают тебя.",
 }
-_AMBUSH_TEXT = "You fell into an ambush."
+_AMBUSH_TEXT = "Ты попал в засаду."
 _BAD_EVENT_TEXT = {
-    "trap": "You stepped into a trap.",
-    "sprain": "You twisted your ankle.",
+    "trap": "Ты наступил на ловушку.",
+    "sprain": "Ты подвернул ногу.",
 }
 
 
 # new_bug §3: blessing text depends on the REAL delta.
-BLESSING_RESTORES = "A blessing restores your vitality."
-BLESSING_WASHES = "A blessing washes over you."
+BLESSING_RESTORES = "Благословение восстанавливает твои силы."
+BLESSING_WASHES = "Благословение омывает тебя."
 
 # new_bug §8: one re-ask when the model returns no valid choice.
 INVALID_CHOICE_KICK = (
-    "Hey, you bumpkin! What are you doing?! "
-    "Think again and pick a valid action from the menu."
+    "Эй, деревенщина! Что ты делаешь?! "
+    "Подумай ещё раз и выбери действие из меню."
 )
 
 # §30 updated: an NPC refuses to hear the same action more than twice.
 DIALOG_SPAM_LIMIT = 3
-DIALOG_SPAM_TEXT = "Shut up, kid! I don't have time for this!"
+DIALOG_SPAM_TEXT = "Заткнись, пацан! Мне некогда с тобой возиться!"
 
 # §9/§16: replica keys of spawned non-role NPCs mapped to a reputation role.
 # "mage_event" teaches elements (§9) but reputation is tracked per §16 role.
@@ -224,7 +247,7 @@ def build_menu(visible: dict, state: dict, *,
             if npc_combat.is_hostile(state, role_key):
                 talk_actions.append(Action(
                     key=f"talk_to_{role_key}",
-                    label=f"Approach the {role_key}",
+                    label=f"Подойти к {role_key}",
                 ))
                 continue
             # §35 updated: a trader who was pestered without money
@@ -237,15 +260,15 @@ def build_menu(visible: dict, state: dict, *,
                 continue
             talk_actions.append(
                 Action(key=f"talk_to_{role_key}",
-                       label=f"Talk to {role_key}")
+                       label=f"Поговорить с {role_key}")
             )
 
     # ── Micro-location exits (§11) ──────────────────────────
     micro = hidden.get("micro_location")
     if micro and micro.get("active"):
         actions: list[Action] = []
-        actions.append(Action(key="go_back", label="Go back"))
-        actions.append(Action(key="go_forward", label="Go forward"))
+        actions.append(Action(key="go_back", label="Вернуться"))
+        actions.append(Action(key="go_forward", label="Идти дальше"))
         return actions
 
     # ─── TZ-9: Encounter menu (revealed pending encounter) ───
@@ -260,29 +283,31 @@ def build_menu(visible: dict, state: dict, *,
     same_count = hidden.get("same_action_count", 0)
     # Hide osmotret if repeated 2+ times — force the model to choose differently
     if last != "osmotret" or same_count < 2:
-        actions.append(Action(key="osmotret", label="Look around"))
+        actions.append(Action(key="osmotret", label="Осмотреться"))
 
     exits = visible.get("location", {}).get("exits", [])
     for d in DIRECTIONS:
         if d in exits:
-            actions.append(Action(key=f"go_{d}", label=f"Go {d}"))
+            actions.append(Action(key=f"go_{d}",
+                                  label=f"Идти {_DIRECTIONS_LABEL_RU[d]}"))
 
-    actions.append(Action(key="search", label="Search"))
-    actions.append(Action(key="quest_log", label="Quest log", cost_free=True))
+    actions.append(Action(key="search", label="Обыскать"))
+    actions.append(Action(key="quest_log", label="Журнал заданий",
+                          cost_free=True))
 
     step = hidden.get("step", 0)
     if _sleep_available(visible, hidden):
         actions.append(Action(
             key="write_diary_and_go_sleep",
-            label="Write diary and go to sleep",
+            label="Написать дневник и лечь спать",
         ))
 
     # §30 updated: food / water are picked up from the hand slot when
     # possible, otherwise automatically taken from the backpack.
     if hands.first_food_name(visible):
-        actions.append(Action(key="eat_food", label="Eat food"))
+        actions.append(Action(key="eat_food", label="Поесть"))
     if hands.first_water_name(visible):
-        actions.append(Action(key="drink_water", label="Drink water"))
+        actions.append(Action(key="drink_water", label="Попить воды"))
 
     actions.extend(_hand_menu_actions(visible))
 
@@ -324,11 +349,11 @@ def _hand_menu_actions(visible: dict) -> list[Action]:
         if hands.is_weapon_item(name):
             if equipped["weapon"] == name:
                 continue
-            label = f"Equip {_display_name(name)}"
+            label = f"Экипировать: {_display_name(name)}"
         elif hands.is_aux_item(name):
             if equipped["item"] == name:
                 continue
-            label = f"Take {_display_name(name)} in hand"
+            label = f"Взять в руку: {_display_name(name)}"
         else:
             continue
         actions.append(Action(key=f"equip_{name}", label=label, cost_free=True))
@@ -337,14 +362,14 @@ def _hand_menu_actions(visible: dict) -> list[Action]:
     if weapon:
         actions.append(Action(
             key=hands.UNEQUIP_WEAPON,
-            label=f"Put away {_display_name(weapon)}",
+            label=f"Убрать {_display_name(weapon)}",
             cost_free=True,
         ))
     item = equipped["item"]
     if item:
         actions.append(Action(
             key=hands.UNEQUIP_ITEM,
-            label=f"Stow {_display_name(item)}",
+            label=f"Уложить {_display_name(item)}",
             cost_free=True,
         ))
     return actions
@@ -354,7 +379,7 @@ def _build_dialog_menu(visible: dict, state: dict,
                        engine: DialogueEngine | None) -> list[Action]:
     """Build dialog menu from engine.available_categories(role_key)."""
     if engine is None:
-        return [Action(key="dialog_exit", label="Leave conversation")]
+        return [Action(key="dialog_exit", label="Закончить разговор")]
     hidden = state.get("hidden", {})
     ds = hidden.get("dialog_state")
     if ds is None:
@@ -373,15 +398,21 @@ def _build_dialog_menu(visible: dict, state: dict,
             turn = ds.get("turn", 0)
             if is_angry and (lock_until is None or turn < lock_until):
                 continue
-            actions.append(Action(key="dialog_exit", label="Leave conversation"))
+            actions.append(Action(key="dialog_exit",
+                                  label="Закончить разговор"))
         else:
-            actions.append(Action(key=f"dialog_{cat}", label=cat.capitalize()))
+            actions.append(Action(
+                key=f"dialog_{cat}",
+                label=_DIALOG_CATEGORY_LABELS.get(cat, cat.capitalize()),
+            ))
 
     # §33/§34: the K3 donation and the hostile act.
     if faith.donate_available(state, role_key):
-        actions.append(Action(key="dialog_donate", label="Donate all coin"))
+        actions.append(Action(key="dialog_donate",
+                              label="Пожертвовать все монеты"))
     if role_key in faith.RESIDENT_ROLES:
-        actions.append(Action(key="dialog_attack", label="Attack (kill)"))
+        actions.append(Action(key="dialog_attack",
+                              label="Напасть (убить)"))
     return _append_tools(actions)
 
 
@@ -400,11 +431,39 @@ def _has_staff(visible: dict, hidden: dict) -> bool:
     return bool(hidden.get("has_staff")) or economy.has_item(visible, "staff")
 
 
+# Служебные предметы вне ITEMS: вода, спальник, факел и т.п.
+_AUX_DISPLAY_RU: dict[str, str] = {
+    "water": "вода",
+    "waterskin": "бурдюк",
+    "large_waterskin": "большой бурдюк",
+    "bedroll": "спальник",
+    "torch": "факел",
+    "rope": "верёвка",
+    "flint": "кремень",
+    "knife": "нож",
+    "bandage": "бинт",
+    "staff": "посох",
+    "sword": "меч",
+    "ordinary_sword": "обычный меч",
+    "goblin_dagger": "кинжал гоблина",
+    "goblin_staff": "колдовской посох гоблина",
+    "fangs": "клыки",
+    "claws_and_teeth": "когти и зубы",
+    "wolf_pelt": "волчья шкура",
+    "pelt": "шкура",
+    "dragon_scale": "чешуя дракона",
+    "tavern_room": "комната в таверне",
+}
+
+
 def _display_name(item: str) -> str:
     """Human-readable item name for menu labels and events."""
     known = items.ITEMS.get(item)
     if known is not None:
         return known.display
+    ru = _AUX_DISPLAY_RU.get(item)
+    if ru is not None:
+        return ru
     return item.replace("_", " ").capitalize()
 
 
@@ -431,7 +490,7 @@ def _build_shop_menu(visible: dict, state: dict, ds: dict) -> list[Action]:
         price = economy.buy_price(item, **ctx)
         actions.append(Action(
             key=f"dialog_buy_{item}",
-            label=f"Buy {_display_name(item)} ({price} coin)",
+            label=f"Купить {_display_name(item)} ({price} монет)",
             item=item,
         ))
 
@@ -439,11 +498,11 @@ def _build_shop_menu(visible: dict, state: dict, ds: dict) -> list[Action]:
         price = economy.sell_price(item, **ctx)
         actions.append(Action(
             key=f"dialog_sell_{item}",
-            label=f"Sell {_display_name(item)} ({price} coin)",
+            label=f"Продать {_display_name(item)} ({price} монет)",
             item=item,
         ))
 
-    actions.append(Action(key="dialog_trade_close", label="Done trading"))
+    actions.append(Action(key="dialog_trade_close", label="Закончить торговлю"))
     return actions
 
 
@@ -468,15 +527,15 @@ def _build_combat_menu(visible: dict, state: dict) -> list[Action]:
         name = t.name if t is not None else enemy.key
         actions.append(Action(
             key=f"attack_{enemy.id}",
-            label=f"Attack {name}",
+            label=f"Атаковать {name}",
             target_id=enemy.id,
         ))
     if any_alive:
-        actions.append(Action(key="block", label="Block"))
-        actions.append(Action(key="flee", label="Flee"))
+        actions.append(Action(key="block", label="Блок"))
+        actions.append(Action(key="flee", label="Бежать"))
         burt = _build_burt_stats(visible, hidden)
         if burt.spells_available:
-            actions.append(Action(key="cast", label="Cast"))
+            actions.append(Action(key="cast", label="Каст"))
     return _append_tools(actions)
 
 
@@ -495,7 +554,7 @@ def _build_encounter_menu(hidden: dict) -> list[Action]:
     for e in preview:
         actions.append(Action(
             key=f"attack_{e['id']}",
-            label=f"Attack {e['display']} ({e['id']})",
+            label=f"Атаковать {e['display']} ({e['id']})",
             target_id=e["id"],
         ))
 
@@ -508,7 +567,7 @@ def _build_encounter_menu(hidden: dict) -> list[Action]:
         if exits.get(d):
             actions.append(Action(
                 key=f"go_away_to_{d}",
-                label=f"Go away to {d}",
+                label=f"Уйти {_DIRECTIONS_LABEL_RU[d]}",
             ))
 
     return actions
@@ -522,17 +581,17 @@ def _execute_encounter_attack(
 
     pe = hidden.get("pending_encounter")
     if not isinstance(pe, dict):
-        return error_result("no pending encounter")
+        return error_result("нет ожидаемой встречи")
 
     enemy_keys = pe.get("enemy_keys", [])
     if not enemy_keys:
-        return error_result("no pending encounter")
+        return error_result("нет ожидаемой встречи")
 
     # Validate target against preview
     preview = _preview_pending_enemies(enemy_keys)
     valid_ids = {e["id"] for e in preview}
     if target_id not in valid_ids:
-        return error_result(f"unknown enemy: {target_id}")
+        return error_result(f"неизвестный враг: {target_id}")
 
     # Start combat with Burt initiative
     _clear_pending_encounter(hidden)
@@ -547,19 +606,19 @@ def _execute_go_away(
     """Handle go_away_to_{direction} from revealed encounter."""
     direction = action.key[len("go_away_to_"):]
     if direction not in DIRECTIONS:
-        return error_result(f"Invalid direction: {direction}")
+        return error_result(f"неверное направление: {direction}")
 
     graph = hidden.get("location_graph", {})
     current = hidden.get("current_node_id", "start")
     if current not in graph:
-        return error_result("current node missing from graph")
+        return error_result("текущей ноды нет в графе")
     node = graph[current]
     if "exits" in node:
         next_id = node["exits"].get(direction)
     else:
         next_id = node.get(direction)
     if not next_id or next_id not in graph:
-        return error_result(f"no exit {direction}")
+        return error_result(f"нет выхода {direction}")
 
     # Clear pending before movement and record last_action like normal go.
     _clear_pending_encounter(hidden)
@@ -672,7 +731,7 @@ def parse_choice(user_text: str, actions: list[Action]) -> Action:
     3. Fallback: first action (index 0).
     """
     if not actions:
-        return Action(key="osmotret", label="Look around")
+        return Action(key="osmotret", label="Осмотреться")
 
     # 1. CHOICE: prefix
     for line in user_text.splitlines():
@@ -704,7 +763,7 @@ def parse_choice_strict(
     Returns (action_or_None, reason). Empty reason on success.
     """
     if not actions:
-        return None, "empty menu"
+        return None, "пустое меню"
 
     for line in user_text.splitlines():
         stripped = line.strip()
@@ -712,14 +771,14 @@ def parse_choice_strict(
             continue
         choice = stripped[len("CHOICE:"):].strip()
         if not choice:
-            return None, "empty CHOICE"
+            return None, "пустой CHOICE"
         action = _match_choice_value(choice, actions)
         if action is None:
-            return None, f"invalid CHOICE: {choice!r}"
+            return None, f"неверный CHOICE: {choice!r}"
         return action, ""
 
     # No CHOICE line at all — do not guess from prose.
-    return None, "no CHOICE line"
+    return None, "нет строки CHOICE"
 
 
 def fallback_action(actions: list[Action]) -> Action:
@@ -728,7 +787,7 @@ def fallback_action(actions: list[Action]) -> Action:
     block -> osmotret -> dialog_exit -> first menu action.
     """
     if not actions:
-        return Action(key="osmotret", label="Look around")
+        return Action(key="osmotret", label="Осмотреться")
     by_key = {a.key: a for a in actions}
     for key in ("block", "osmotret", "dialog_exit"):
         if key in by_key:
@@ -853,7 +912,7 @@ def format_status(state: dict) -> str:
 def format_diary(state: dict) -> str:
     """§26 diary tool: the last diary entry."""
     diary = state.get("hidden", {}).get("diary")
-    body = diary if diary else "You have no diary entry."
+    body = diary if diary else "У тебя нет записи в дневнике."
     return "[DIARY]\n" + body
 
 
@@ -870,38 +929,38 @@ def _execute_equip(action: Action, state: dict) -> ActionResult:
     hidden = state.setdefault("hidden", {})
     visible = state.setdefault("visible", {})
     if hidden.get("current_mode") == "combat":
-        return error_result("cannot change gear in combat")
+        return error_result("в бою нельзя менять снаряжение")
 
     hands.ensure_hands(visible)
     key = action.key
 
     if key == hands.UNEQUIP_WEAPON:
         if not hands.unequip(visible, hands.WEAPON_SLOT):
-            return error_result("nothing in the weapon hand")
+            return error_result("в руке нет оружия")
         return ActionResult(events=[
-            "You put the weapon away.",
+            "Ты убираешь оружие.",
             sensory.format_sensory_report(visible),
         ])
 
     if key == hands.UNEQUIP_ITEM:
         if not hands.unequip(visible, hands.ITEM_SLOT):
-            return error_result("nothing in the off hand")
+            return error_result("вторая рука пуста")
         return ActionResult(events=[
-            "You stow the item in your backpack.",
+            "Ты укладываешь предмет в рюкзак.",
             sensory.format_sensory_report(visible),
         ])
 
     name = hands.equip_target_name(key)
     if name is None:
-        return error_result(f"unknown gear action: {key}")
+        return error_result(f"неизвестное действие снаряжения: {key}")
     if not hands.equip(visible, name):
-        return error_result(f"cannot take {name!r} in hand")
+        return error_result(f"нельзя взять {name!r} в руку")
 
     display = _display_name(name)
     if hands.is_weapon_item(name):
-        text = f"You take the {display} in hand."
+        text = f"Ты берёшь {display} в руку."
     else:
-        text = f"You keep the {display} ready."
+        text = f"Ты держишь {display} наготове."
     return ActionResult(events=[
         text,
         sensory.format_sensory_report(visible),
@@ -998,7 +1057,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
     if action.key.startswith("talk_to_"):
         role_key = action.key[len("talk_to_"):]
         if dialogue_engine is None:
-            return error_result(f"no dialogue engine for talk_to_{role_key}")
+            return error_result(f"нет движка диалогов для talk_to_{role_key}")
         return _execute_talk_to(action, state, role_key, dialogue_engine, rng)
 
     # KNOWN ISSUES #5: block movement in combat (defensive).
@@ -1006,7 +1065,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
     # start with "go_". Combat menu never offers them, so this only fires
     # on hallucinated input and must not move Burt or touch last_action.
     if mode == "combat" and (action.key.startswith("go_") or action.key == "search"):
-        return error_result(f"cannot {action.key} in combat")
+        return error_result(f"в бою нельзя: {action.key}")
 
     # ─── TZ-9: Encounter guard ─────────────────────────────
     if mode != "combat" and hidden.get("combat") is None:
@@ -1023,7 +1082,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
                     return _execute_go_away(
                         action, hidden, visible, rng,
                     )
-                return error_result("cannot take this action during encounter")
+                return error_result("нельзя делать это во время встречи")
             else:
                 # Stale encounter — clear and continue normal
                 _clear_pending_encounter(hidden)
@@ -1045,11 +1104,11 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
         hidden["last_action"] = "osmotret"
         hidden["same_action_count"] = count
 
-        events: list[str] = ["You look around."]
+        events: list[str] = ["Ты осматриваешься."]
 
         if count == 2:
             events.append(
-                "You look around again. Nothing has changed. Satisfied?"
+                "Ты осматриваешься снова. Ничего не изменилось. Доволен?"
             )
         elif count >= 3:
             damage = 1
@@ -1057,7 +1116,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
             visible["hp"] = new_hp
             hidden["hp_raw"] = new_hp
             events.append(
-                "A branch whips your face. You take 1 damage."
+                "Ветка хлещет по лицу. Ты получаешь 1 урон."
             )
             events.append(f"HP: {new_hp}/{visible['hp_max']}")
             if new_hp <= 0:
@@ -1069,7 +1128,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
             pe = hidden["pending_encounter"]
             preview = _preview_pending_enemies(pe.get("enemy_keys", []))
             display_names = [e["display"] for e in preview]
-            events.append("You see: " + ", ".join(display_names) + ".")
+            events.append("Ты видишь: " + ", ".join(display_names) + ".")
         elif hidden.get("pending_encounter") is not None:
             # Pending exists but is stale — clear it
             _clear_pending_encounter(hidden)
@@ -1082,11 +1141,11 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
     if action.key == "go_back":
         micro = hidden.get("micro_location")
         if micro is None or not micro.get("active"):
-            return error_result("no active micro-location")
+            return error_result("нет активной микролокации")
         source = micro["source_node"]
         graph = hidden.get("location_graph", {})
         if source not in graph:
-            return error_result(f"source node {source!r} missing")
+            return error_result(f"нет исходной ноды {source!r}")
         hidden["current_node_id"] = source
         hidden["micro_location"] = {"active": False}
         # TZ-9: clear stale pending after leaving micro-location source
@@ -1104,7 +1163,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
         visible["date"] = state_mod.format_date(hidden["day"])
         return ActionResult(
             events=[
-                f"Return to {visible['location']['name']}.",
+                f"Возвращаешься в {visible['location']['name']}.",
                 sensory.format_sensory_report(visible),
             ],
         )
@@ -1112,13 +1171,13 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
     if action.key == "go_forward":
         micro = hidden.get("micro_location")
         if micro is None or not micro.get("active"):
-            return error_result("no active micro-location")
+            return error_result("нет активной микролокации")
         target = micro["target_node"]
         if target is None:
-            return error_result("no target node for micro-location")
+            return error_result("нет целевой ноды микролокации")
         graph = hidden.get("location_graph", {})
         if target not in graph:
-            return error_result(f"target node {target!r} missing")
+            return error_result(f"нет целевой ноды {target!r}")
         hidden["current_node_id"] = target
         hidden["micro_location"] = {"active": False}
 
@@ -1141,18 +1200,18 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
     if action.key.startswith("go_"):
         direction = action.key[3:]
         if direction not in DIRECTIONS:
-            return error_result(f"Invalid direction: {direction}")
+            return error_result(f"неверное направление: {direction}")
         graph = hidden.get("location_graph", {})
         current = hidden.get("current_node_id", "start")
         if current not in graph:
-            return error_result("current node missing from graph")
+            return error_result("текущей ноды нет в графе")
         node = graph[current]
         if "exits" in node:
             next_id = node["exits"].get(direction)
         else:
             next_id = node.get(direction)
         if not next_id or next_id not in graph:
-            return error_result(f"no exit {direction}")
+            return error_result(f"нет выхода {direction}")
 
         # TZ-9: clear stale pending on any valid movement attempt
         _clear_pending_encounter(hidden)
@@ -1201,7 +1260,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
     if action.key == "search":
         loc_type = _current_location_type(hidden)
         if loc_type not in search_mod.SEARCH_AVAILABLE:
-            return error_result(f"cannot search in {loc_type or 'unknown'}")
+            return error_result(f"нельзя обыскивать в {loc_type or 'неизвестно'}")
 
         # Reset counter if previous action was not search
         if hidden.get("last_action") != "search":
@@ -1212,7 +1271,7 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
         if should_penalize:
             visible["hp"] = max(0, visible.get("hp", 10) - 1)
             hidden["hp_raw"] = visible["hp"]
-            events = [penalty_msg, "You find nothing."]
+            events = [penalty_msg, "Ты ничего не находишь."]
             if visible["hp"] <= 0:
                 return ActionResult(events=events, game_over=True)
             events.append(sensory.format_sensory_report(visible))
@@ -1233,8 +1292,8 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
         if category.result == "fail_penalty":
             search_mod.apply_dot(state)
             search_mod.sync_poisoned_effect(state)
-            events.append("You cut yourself while searching. -1 HP.")
-            events.append("You find nothing.")
+            events.append("Ты порезался при поиске. -1 HP.")
+            events.append("Ты ничего не находишь.")
             if visible["hp"] <= 0:
                 return ActionResult(events=events, game_over=True,
                                     search_result="fail_penalty")
@@ -1265,22 +1324,23 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
         if aggregated or coin_gain > 0:
             parts = [f"{cnt}x {name}" for name, cnt in aggregated.items()]
             if coin_gain > 0:
-                parts.append(f"{coin_gain} coin")
-            events.append("Found: " + "; ".join(parts) + ".")
+                parts.append(f"{coin_gain} монет")
+            events.append("Найдено: " + "; ".join(parts) + ".")
         else:
-            events.append("You find nothing.")
+            events.append("Ты ничего не находишь.")
 
         events.append(sensory.format_sensory_report(visible))
         return ActionResult(events=events, search_result=category.result)
 
     if action.key == "write_diary_and_go_sleep":
         _apply_sleep_state(state)
-        return ActionResult(events=["You sleep.", sensory.format_sensory_report(visible)])
+        return ActionResult(events=["Ты спишь.",
+                                    sensory.format_sensory_report(visible)])
 
     if action.key == "eat_food":
         target = _prepare_hand_item(visible, hands.is_food_item)
         if target is None:
-            return error_result("no food to eat")
+            return error_result("нечего есть")
         eat, new_hp = hunger.apply_eat(
             visible.get("eat", False),
             visible.get("hp", 10),
@@ -1293,24 +1353,25 @@ def _execute_action_impl(action: Action, state: dict, rng=None,
         hands.sync(visible)
         hidden["step"] = hidden.get("step", 0) + 1
         return ActionResult(
-            events=["You eat.", sensory.format_sensory_report(visible)],
+            events=["Ты поел.", sensory.format_sensory_report(visible)],
         )
 
     if action.key == "drink_water":
         target = _prepare_hand_item(visible, hands.is_water_item)
         if target is None:
-            return error_result("no water to drink")
+            return error_result("нечего пить")
         _remove_one(visible, target)
         hands.sync(visible)
         hidden["step"] = hidden.get("step", 0) + 1
         return ActionResult(
-            events=["You drink some water.", sensory.format_sensory_report(visible)],
+            events=["Ты попил воды.",
+                    sensory.format_sensory_report(visible)],
         )
 
     if mode == "combat":
         return _execute_combat(action, state, rng)
 
-    return error_result(f"Unknown action: {action.key}")
+    return error_result(f"Неизвестное действие: {action.key}")
 
 
 def execute_action(action: Action, state: dict, rng=None,
@@ -1355,12 +1416,12 @@ def _execute_combat(action: Action, state: dict, rng) -> ActionResult:
 
     combat_dict = hidden.get("combat")
     if combat_dict is None:
-        return error_result("no active combat")
+        return error_result("нет активного боя")
 
     try:
         combat_state = CombatState.from_dict(combat_dict)
     except (KeyError, ValueError, TypeError) as ex:
-        return error_result(f"invalid combat state: {ex}")
+        return error_result(f"неверное состояние боя: {ex}")
 
     if action.key.startswith("attack_"):
         target_id = action.target_id or action.key[len("attack_"):]
@@ -1370,9 +1431,9 @@ def _execute_combat(action: Action, state: dict, rng) -> ActionResult:
                 found = e
                 break
         if found is None:
-            return error_result(f"no such enemy: {target_id}")
+            return error_result(f"нет такого врага: {target_id}")
         if not found.alive:
-            return error_result(f"enemy is dead: {target_id}")
+            return error_result(f"враг уже мёртв: {target_id}")
         combat_action = "attack"
     elif action.key == "block":
         combat_action = "block"
@@ -1384,7 +1445,7 @@ def _execute_combat(action: Action, state: dict, rng) -> ActionResult:
         combat_action = "cast"
         target_id = None
     else:
-        return error_result(f"unknown combat action: {action.key}")
+        return error_result(f"неизвестное боевое действие: {action.key}")
 
     burt = _build_burt_stats(visible, hidden)
 
@@ -1466,14 +1527,14 @@ def _execute_combat(action: Action, state: dict, rng) -> ActionResult:
                         )
                     )
                 if drop.coins > 0:
-                    loot_parts.append(f"{drop.coins} coin")
+                    loot_parts.append(f"{drop.coins} монет")
                 if loot_parts:
-                    events.append("Loot: " + "; ".join(loot_parts))
+                    events.append("Добыча: " + "; ".join(loot_parts))
                 elif not club_granted:
-                    events.append("Loot: nothing.")
+                    events.append("Добыча: ничего.")
                 for quest_id in ready_quests:
                     events.append(
-                        f"Quest ready to report: {_quest_title(quest_id)}."
+                        f"Задание готово к сдаче: {_quest_title(quest_id)}."
                     )
             # §34: killing a resident in combat is the same crime as
             # dialog_attack. The dead enemy must match the stored role.
@@ -1502,7 +1563,7 @@ def _apply_npc_combat_crime(
         hidden, hidden.get("current_node_id", "start"), role_key,
     )
     if summary["failed_quests"]:
-        events.append("Your open work is lost.")
+        events.append("Твоя незакрытая работа пропала.")
     events.append(sensory.format_sensory_report(visible))
 
 
@@ -1525,10 +1586,10 @@ def _award_combat_xp(
     hidden["hp_raw"] = visible.get("hp", 0)
     hidden["mp_raw"] = visible.get("mp", 0)
     if result.gained > 0:
-        events.append(f"You gain {result.gained} XP.")
+        events.append(f"Ты получаешь {result.gained} опыта.")
     for level in range(result.old_level + 1, result.new_level + 1):
         events.append(
-            f"You reach level {level}. "
+            f"Ты достигаешь уровня {level}. "
             f"HP +{progression.HP_PER_LEVEL}, MP +{progression.MP_PER_LEVEL}."
         )
 
@@ -1537,9 +1598,9 @@ def _award_combat_xp(
     if result.old_level < spawn.YOUNG_LEVEL <= result.new_level:
         economy.add_item(visible, "club")
         if dead_keys and spawn.YOUNG_GOBLIN_KEY in dead_keys:
-            events.append("You take a club from the young goblin.")
+            events.append("Ты забираешь дубину у молодого гоблина.")
         else:
-            events.append("You pick up a club.")
+            events.append("Ты поднимаешь дубину.")
         club_granted = True
     return club_granted
 
@@ -1607,7 +1668,7 @@ def should_sleep(visible: dict, state: dict) -> bool:
 
 def error_result(msg: str) -> ActionResult:
     """Create an error ActionResult."""
-    return ActionResult(events=["Error: " + msg])
+    return ActionResult(events=["Ошибка: " + msg])
 
 
 def _execute_talk_to(action: Action, state: dict, role_key: str,
@@ -1626,14 +1687,14 @@ def _execute_talk_to(action: Action, state: dict, role_key: str,
     # §34: residents have no dialogue after a crime. The necromancer is
     # the only exception (the killer may still take K3 from him).
     if not faith.can_talk_to(state, role_key):
-        return error_result(f"the {role_key} will not talk to you")
+        return error_result(f"{role_key} не станет с тобой говорить")
 
     # §35 updated: the trader refuses to talk until the next day after
     # the third failed purchase in a row.
     if trade.is_dialog_blocked(
         hidden, _rep_role(role_key), hidden.get("day", 1),
     ):
-        return error_result(f"the {role_key} will not talk to you today")
+        return error_result(f"{role_key} не станет с тобой говорить сегодня")
 
     # §13: the preacher is an event, not a role. He has one intro and
     # one dice reply; no reputation, no quests, no training.
@@ -1658,7 +1719,7 @@ def _execute_talk_to(action: Action, state: dict, role_key: str,
         hidden["last_action"] = action.key
         hidden["same_action_count"] = 1
         intro = (engine.event_line(role_key, "intro")
-                 or "The preacher greets you.")
+                 or "Проповедник приветствует тебя.")
         return ActionResult(events=[
             intro, sensory.format_sensory_report(visible),
         ])
@@ -1692,7 +1753,7 @@ def _execute_talk_to(action: Action, state: dict, role_key: str,
     hidden["last_action"] = action.key
     hidden["same_action_count"] = 1
     return ActionResult(events=[
-        f"You approach the {role_key}.",
+        f"Ты подходишь к {role_key}.",
         sensory.format_sensory_report(visible),
     ])
 
@@ -1722,7 +1783,7 @@ def _finish_dialog(state: dict) -> ActionResult:
         # The effect starts after this one-action dialogue.
         skip_tick = True
     return ActionResult(
-        events=["You leave the conversation.",
+        events=["Ты заканчиваешь разговор.",
                 sensory.format_sensory_report(visible)],
         skip_effect_tick=skip_tick,
     )
@@ -1745,18 +1806,18 @@ def _execute_preacher_reply(
     ds = hidden.get("dialog_state") or {}
 
     if not action.key.startswith("dialog_"):
-        return error_result(f"unknown dialog action: {action.key}")
+        return error_result(f"неизвестное действие диалога: {action.key}")
     category = action.key[len("dialog_"):]
     if engine is not None:
         allowed = engine.available_categories(events.PREACHER_KEY)
         if category not in allowed:
             return error_result(
-                f"the preacher does not answer {category!r}"
+                f"проповедник не отвечает на {category!r}"
             )
 
     if ds.get("preacher_done"):
         return ActionResult(events=[
-            "The preacher has nothing more to say.",
+            "Проповеднику больше нечего сказать.",
             sensory.format_sensory_report(visible),
         ])
 
@@ -1812,7 +1873,7 @@ def _execute_dialog_action(action: Action, state: dict, rng,
     visible = state.setdefault("visible", {})
     ds = hidden.get("dialog_state")
     if ds is None:
-        return error_result("no active dialog")
+        return error_result("нет активного диалога")
 
     # §30 updated: three identical dialog actions in a row end the talk.
     # dialog_exit and shop transactions are never counted, so the anger
@@ -1845,7 +1906,7 @@ def _execute_dialog_action(action: Action, state: dict, rng,
         lock_until = ds.get("anger_lock_until")
         turn = ds.get("turn", 0)
         if is_angry and (lock_until is None or turn < lock_until):
-            return error_result("cannot leave while angry")
+            return error_result("нельзя уйти, пока он в ярости")
         return _finish_dialog(state)
 
     # §13: the preacher's one dice reply (curse / nothing / blessing).
@@ -1868,9 +1929,9 @@ def _execute_dialog_action(action: Action, state: dict, rng,
 
     # dialog_<category>
     if engine is None:
-        return error_result("no dialogue engine")
+        return error_result("нет движка диалогов")
     if not action.key.startswith("dialog_"):
-        return error_result(f"unknown dialog action: {action.key}")
+        return error_result(f"неизвестное действие диалога: {action.key}")
     category = action.key[len("dialog_"):]
 
     # §36: asking for work may actually hand out a quest.
@@ -1912,7 +1973,7 @@ def _execute_dialog_action(action: Action, state: dict, rng,
     if (category == "threat" and ds.get("role_key") == "cleric"
             and ds.get("last_outcome") == "SUCCESS"
             and faith.on_insult_to_cleric(state)):
-        result.events.insert(0, "The insult lands.")
+        result.events.insert(0, "Оскорбление достигло цели.")
     return result
 
 
@@ -1925,7 +1986,7 @@ def _execute_kill_resident(state: dict, rng) -> ActionResult:
     rep_role = ds.get("rep_role") or role_key
     node_id = hidden.get("current_node_id", "start")
     if role_key not in faith.RESIDENT_ROLES:
-        return error_result("not a resident")
+        return error_result("это не житель")
 
     summary = faith.on_resident_killed(role_key, rep_role, state)
     npc_spawn.remove_npc(hidden, node_id, role_key)
@@ -1938,9 +1999,9 @@ def _execute_kill_resident(state: dict, rng) -> ActionResult:
     hidden["same_action_count"] = 1
     reputation.reset_dialog_rep(state)
 
-    events = [f"You strike the {role_key} down. The body falls still."]
+    events = [f"Ты сражаешь {role_key} насмерть. Тело замирает."]
     if summary["failed_quests"]:
-        events.append("Your open work is lost.")
+        events.append("Твоя незакрытая работа пропала.")
     events.append(sensory.format_sensory_report(visible))
 
     # §34: the murder wakes any hostile resident still standing here;
@@ -1962,20 +2023,20 @@ def _execute_donate(state: dict) -> ActionResult:
 
     info = faith.donate(state, role_key)
     if info is None:
-        return error_result("nothing to donate")
+        return error_result("нечего жертвовать")
 
-    events = ["You give every coin to the temple."]
+    events = ["Ты отдаёшь все монеты храму."]
     if info["coins"] > 0:
-        events.append(f"Donated: {info['coins']} coin.")
+        events.append(f"Пожертвовано: {info['coins']} монет.")
 
     if info["complete_now"]:
         ok, _message = quests.quest_complete(info["quest_id"], state)
         if ok:
-            events.append("The temple accepts your offering.")
+            events.append("Храм принимает твоё подношение.")
     else:
         events.append(
-            "The temple accepts your offering. "
-            "Report back to the one who sent you."
+            "Храм принимает твоё подношение. "
+            "Вернись к тому, кто тебя послал."
         )
     events.append(sensory.format_sensory_report(visible))
     return ActionResult(events=events)
@@ -1988,7 +2049,7 @@ def _close_shop(state: dict) -> ActionResult:
     ds = hidden.get("dialog_state") or {}
     ds["shop"] = None
     return ActionResult(events=[
-        "You step back from the counter.",
+        "Ты отходишь от прилавка.",
         sensory.format_sensory_report(visible),
     ])
 
@@ -2002,7 +2063,7 @@ def _open_shop(state: dict, engine: DialogueEngine, rng) -> ActionResult:
     hidden = state.setdefault("hidden", {})
     ds = hidden.get("dialog_state") or {}
     result = execute_dialog(
-        Action(key="dialog_trade", label="Trade"),
+        Action(key="dialog_trade", label="Торговля"),
         state, engine, rng, category="trade",
     )
 
@@ -2015,7 +2076,7 @@ def _open_shop(state: dict, engine: DialogueEngine, rng) -> ActionResult:
     ds["shop"] = {"bonus": discount}
 
     events = list(result.events)
-    hint = "The trader lays out the goods: buy, sell, or be done."
+    hint = "Торговец выкладывает товар: покупай, продавай или заканчивай."
     if events:
         events.insert(len(events) - 1, hint)
     else:
@@ -2053,14 +2114,14 @@ def _execute_trade_buy(item: str, state: dict) -> ActionResult:
     ds = hidden.get("dialog_state") or {}
     shop = ds.get("shop")
     if not shop:
-        return error_result("no open shop")
+        return error_result("магазин не открыт")
 
     role = _shop_role(ds)
     if item not in trade.ROLE_SELLS.get(role, frozenset()):
-        return error_result(f"{role} does not sell {item}")
+        return error_result(f"{role} не продаёт {item}")
 
     if item == "tavern_room" and hidden.get("has_room_tonight"):
-        return error_result("you already paid for a room tonight")
+        return error_result("комната на эту ночь уже оплачена")
 
     price = economy.buy_price(item, **_price_context(state, ds))
     coin = int(visible.get("wallet", {}).get("coin", 0))
@@ -2070,7 +2131,7 @@ def _execute_trade_buy(item: str, state: dict) -> ActionResult:
         if trade.record_failed_buy(hidden, role, hidden.get("day", 1)):
             return _break_trade_no_money(state)
         return error_result(
-            f"not enough coin for {item}: {price} needed, {coin} in purse"
+            f"не хватает монет на {item}: нужно {price}, в кошеле {coin}"
         )
 
     visible.setdefault("wallet", {})["coin"] = coin - price
@@ -2078,10 +2139,10 @@ def _execute_trade_buy(item: str, state: dict) -> ActionResult:
     if item == "tavern_room":
         # One-shot goods: a night in the tavern, not an inventory item.
         hidden["has_room_tonight"] = True
-        events = [f"You pay {price} coin for a room for the night."]
+        events = [f"Ты платишь {price} монет за комнату на ночь."]
     else:
         economy.add_item(visible, item)
-        events = [f"You buy {_display_name(item)} for {price} coin."]
+        events = [f"Ты покупаешь {_display_name(item)} за {price} монет."]
         if item == "staff":
             hidden["has_staff"] = True
 
@@ -2096,15 +2157,15 @@ def _execute_trade_sell(item: str, state: dict) -> ActionResult:
     ds = hidden.get("dialog_state") or {}
     shop = ds.get("shop")
     if not shop:
-        return error_result("no open shop")
+        return error_result("магазин не открыт")
 
     if not economy.has_item(visible, item):
-        return error_result(f"you have no {item}")
+        return error_result(f"у тебя нет {item}")
 
     try:
         price = economy.sell_price(item, **_price_context(state, ds))
     except KeyError:
-        return error_result(f"nobody wants {item}")
+        return error_result(f"никому не нужен {item}")
 
     role = _shop_role(ds)
     economy.remove_item(visible, item, 1)
@@ -2113,9 +2174,9 @@ def _execute_trade_sell(item: str, state: dict) -> ActionResult:
         int(visible.get("wallet", {}).get("coin", 0)) + price
     )
 
-    events = [f"You sell {_display_name(item)} for {price} coin."]
+    events = [f"Ты продаёшь {_display_name(item)} за {price} монет."]
     if price == 0:
-        events.append("It is worth nothing here, but they take it anyway.")
+        events.append("Здесь это ничего не стоит, но он всё равно берёт.")
 
     # §9 (agreement 20.11.2026): two goblin staves sold to the necromancer
     # and he hands over a proper staff — the trophy road to magic.
@@ -2125,7 +2186,7 @@ def _execute_trade_sell(item: str, state: dict) -> ActionResult:
             economy.add_item(visible, "staff")
             hidden["has_staff"] = True
             events.append(
-                "He studies the goblin work, snorts, and hands you a staff."
+                "Он изучает гоблинскую работу, фыркает и протягивает тебе посох."
             )
 
     events.append(sensory.format_sensory_report(visible))
@@ -2144,7 +2205,7 @@ def _execute_train(state: dict, engine: DialogueEngine, rng) -> ActionResult:
     role = ds.get("role_key", "")
 
     result = execute_dialog(
-        Action(key="dialog_train", label="Train"),
+        Action(key="dialog_train", label="Обучение"),
         state, engine, rng, category="train",
     )
     ds["train_asked"] = True
@@ -2155,10 +2216,10 @@ def _execute_train(state: dict, engine: DialogueEngine, rng) -> ActionResult:
     if outcome.applied:
         parts: list[str] = []
         if outcome.granted:
-            parts.append(f"You learn the way of {outcome.granted}.")
+            parts.append(f"Ты постигаешь путь {outcome.granted}.")
         if outcome.skill_name:
             parts.append(
-                f"Skill {outcome.skill_name} "
+                f"Навык {outcome.skill_name} "
                 f"{outcome.skill_level}/{magic.SKILL_MAX_LEVEL}."
             )
         if outcome.note:
@@ -2207,9 +2268,9 @@ def _try_hand_in_quest(state: dict, role_key: str) -> ActionResult | None:
         # §33: K2 paladin counts closed role quests only (not chains).
         faith.on_help_completed(state, is_chain=bool(q.chain))
 
-        events = [f"Quest complete: {q.title}.", message]
+        events = [f"Задание выполнено: {q.title}.", message]
         for other in supporting:
-            events.append(f"Quest ready to report: {_quest_title(other)}.")
+            events.append(f"Задание готово к сдаче: {_quest_title(other)}.")
         events.append(sensory.format_sensory_report(visible))
         return ActionResult(events=events)
 
@@ -2236,7 +2297,7 @@ def _issue_role_quest(state: dict, rng,
             ds = hidden.setdefault("dialog_state", {})
             ds["quest_state"] = "none"
             return execute_dialog(
-                Action(key="dialog_quest", label="Quest"), state, engine, rng,
+                Action(key="dialog_quest", label="адание"), state, engine, rng,
                 category="quest",
             )
         ok, _message = quests.quest_give(
@@ -2246,13 +2307,13 @@ def _issue_role_quest(state: dict, rng,
             faith.on_chain_issued(chain_id, state)
             ds["quest_state"] = "in_progress"
         result = execute_dialog(
-            Action(key="dialog_quest", label="Quest"), state, engine, rng,
+            Action(key="dialog_quest", label="адание"), state, engine, rng,
             category="quest",
         )
         if ok:
             title = _quest_title(chain_id)
             result.events.insert(
-                0, f"The {role_key} gives you work: {title}.",
+                0, f"Роль {role_key} даёт тебе работу: {title}.",
             )
         return result
 
@@ -2261,7 +2322,7 @@ def _issue_role_quest(state: dict, rng,
         ds = hidden.setdefault("dialog_state", {})
         ds["quest_state"] = "none"
         return execute_dialog(
-            Action(key="dialog_quest", label="Quest"), state, engine, rng,
+            Action(key="dialog_quest", label="адание"), state, engine, rng,
             category="quest",
         )
 
@@ -2271,12 +2332,12 @@ def _issue_role_quest(state: dict, rng,
         ds["quest_state"] = "in_progress"
 
     result = execute_dialog(
-        Action(key="dialog_quest", label="Quest"), state, engine, rng,
+        Action(key="dialog_quest", label="адание"), state, engine, rng,
         category="quest",
     )
     if ok:
         title = _quest_title(quest_id)
-        result.events.insert(0, f"The {role_key} gives you work: {title}.")
+        result.events.insert(0, f"Роль {role_key} даёт тебе работу: {title}.")
     return result
 
 
@@ -2306,7 +2367,7 @@ def format_quest_log(state: dict) -> str:
               if d.get("status") == "active"]
 
     if not active:
-        return "[QUESTS]\nNo open quests.\n"
+        return "[QUESTS]\nОткрытых заданий нет.\n"
 
     lines = ["[QUESTS]"]
     for entry in active:
@@ -2325,10 +2386,10 @@ def format_quest_log(state: dict) -> str:
         name = f"{tag} {title}" if tag else title
         deadline = entry.get("deadline_day")
         if deadline is None:
-            left = "no deadline"
+            left = "без срока"
         else:
             days_left = max(0, deadline - day)
-            left = f"{days_left} days left"
+            left = f"осталось дней: {days_left}"
 
         lines.append(f"{name} — {progress}, {left}")
     return "\n".join(lines) + "\n"
@@ -2358,7 +2419,7 @@ def execute_dialog(action: Action, state: dict, engine: DialogueEngine, rng,
     visible = state.setdefault("visible", {})
     ds = hidden.get("dialog_state")
     if ds is None:
-        return error_result("no active dialog")
+        return error_result("нет активного диалога")
 
     cat = category or action.key[len("dialog_"):]
     if roll is None:
@@ -2574,7 +2635,7 @@ def _remove_fleeing_residents(hidden: dict, node_id: str) -> list[str]:
     for role_key in list(hidden.get("npcs_here") or []):
         if role_key in faith.FLEE_ROLES:
             npc_spawn.remove_npc(hidden, node_id, role_key)
-            events.append(f"The {role_key} runs away.")
+            events.append(f"{role_key} убегает.")
     return events
 
 
@@ -2594,7 +2655,7 @@ def _start_npc_fight(role_key: str, state: dict, rng) -> CombatStart:
             visible["hp"] = max(0, visible.get("hp", 0) - int(damage))
             hidden["hp_raw"] = visible["hp"]
             events.append(
-                f"The gods demand a price. You take {damage} damage."
+                f"Боги требуют плату. Ты получаешь {damage} урона."
             )
             if visible["hp"] <= 0:
                 hidden["death_cause_override"] = "god_wrath"
@@ -2611,7 +2672,7 @@ def _start_npc_fight(role_key: str, state: dict, rng) -> CombatStart:
 
     started = _start_combat(
         [enemy], "enemy", hidden, visible, rng,
-        opening_text=f"The {role_key} attacks!",
+        opening_text=f"{role_key} нападает!",
     )
     if started.game_over:
         hidden["combat_npc_role"] = None
@@ -2729,14 +2790,14 @@ def _handle_movement_failure(
 
         if damage > 0:
             event_msg = (
-                f"Failed to move {direction}. "
-                f"Micro-event: {micro_event.event_type}. "
-                f"Took {damage} damage."
+                f"Не удалось пройти {direction}. "
+                f"Микрособытие: {micro_event.event_type}. "
+                f"Получено {damage} урона."
             )
         else:
             event_msg = (
-                f"Failed to move {direction}. "
-                f"Micro-event: {micro_event.event_type}."
+                f"Не удалось пройти {direction}. "
+                f"Микрособытие: {micro_event.event_type}."
             )
 
         # ВАЖНО: Записываем микролокацию ДО проверки на смерть,
@@ -2751,7 +2812,7 @@ def _handle_movement_failure(
         }
 
         inject = _MICRO_EVENT_TEXT.get(
-            micro_event.event_type, "You stumble.",
+            micro_event.event_type, "Ты спотыкаешься.",
         )
 
         if visible.get("hp", 0) <= 0:
@@ -2771,13 +2832,13 @@ def _handle_movement_failure(
     )
 
     # Always include the base message so the log doesn't look empty
-    events_list: list[str] = [f"Failed to move {direction}."]
+    events_list: list[str] = [f"Не удалось пройти {direction}."]
 
     if ev.event_type != "nothing" and ev.description:
         events_list.append(ev.description)
 
     if ev.extra_damage > 0:
-        events_list.append(f"Took {ev.extra_damage} extra damage.")
+        events_list.append(f"Получено ещё {ev.extra_damage} урона.")
         new_hp = visible.get("hp", 10) - ev.extra_damage
         if new_hp < 0:
             new_hp = 0

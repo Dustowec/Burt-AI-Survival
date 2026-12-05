@@ -95,7 +95,7 @@ def test_loot_collected_on_victory():
     names = [i["name"] for i in st["visible"]["inventory"]]
     assert "wolf_pelt" in names
     assert st["visible"]["wallet"]["coin"] == 57
-    assert any("Loot:" in e for e in result.events)
+    assert any("Добыча:" in e for e in result.events)
 
 
 def test_collect_loot_called_with_enemy_keys_and_rolls():
@@ -220,4 +220,4 @@ def test_empty_drop_adds_nothing_message():
             st, rng=lambda: 4,
         )
 
-    assert any("Loot: nothing" in e for e in result.events)
+    assert any("Добыча: ничего" in e for e in result.events)

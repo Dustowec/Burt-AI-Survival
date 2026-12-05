@@ -13,21 +13,22 @@ class Item:
 
 ITEMS: dict[str, Item] = {
     # Food - search
-    "berries":    Item("berries",    "Berries",    "food", hp_restore=1),
-    "mushrooms":  Item("mushrooms",  "Mushrooms",  "food", hp_restore=1),
-    "roots":      Item("roots",      "Roots",      "food", hp_restore=1),
-    "moss":       Item("moss",       "Moss",       "food", hp_restore=1),
-    "fish":       Item("fish",       "Fish",       "food", hp_restore=1),
+    "berries":    Item("berries",    "Ягоды",      "food", hp_restore=1),
+    "mushrooms":  Item("mushrooms",  "Грибы",      "food", hp_restore=1),
+    "roots":      Item("roots",      "Коренья",    "food", hp_restore=1),
+    "moss":       Item("moss",       "Мох",        "food", hp_restore=1),
+    "fish":       Item("fish",       "Рыба",       "food", hp_restore=1),
     # Food - existing (MUST be here, else has_food breaks for starting bread)
-    "bread":      Item("bread",      "Bread",      "food", hp_restore=1),
-    "food":       Item("food",       "Food",       "food", hp_restore=1),
-    "dried_fish": Item("dried_fish", "Dried fish", "food", hp_restore=1),
+    "bread":      Item("bread",      "Хлеб",       "food", hp_restore=1),
+    "food":       Item("food",       "Еда",        "food", hp_restore=1),
+    "dried_fish": Item("dried_fish", "Вяленая рыба", "food", hp_restore=1),
     # Junk - search
-    "shell":      Item("shell",      "Shell",      "junk"),
+    "shell":      Item("shell",      "Ракушка",    "junk"),
     # Weapons - search
-    "club":              Item("club",              "Club",              "weapon"),
-    "low_quality_sword": Item("low_quality_sword", "Low-quality sword", "weapon"),
-    "spear":             Item("spear",             "Spear",             "weapon"),
+    "club":              Item("club",              "Дубина",   "weapon"),
+    "low_quality_sword": Item("low_quality_sword", "Низкокачественный меч",
+                              "weapon"),
+    "spear":             Item("spear",             "Копьё",    "weapon"),
 }
 
 

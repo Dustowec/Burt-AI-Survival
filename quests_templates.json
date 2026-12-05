@@ -2,7 +2,7 @@
   "pala_1": {
     "chain": "pala",
     "step": 1,
-    "title": "Daggers of Goblins",
+    "title": "Кинжалы гоблинов",
     "type": "deliver",
     "deliver_items": [
       {
@@ -23,7 +23,7 @@
   "pala_2": {
     "chain": "pala",
     "step": 2,
-    "title": "Help Five People",
+    "title": "Помоги пяти людям",
     "type": "help",
     "deliver_items": null,
     "required": 5,
@@ -35,7 +35,7 @@
   "pala_3": {
     "chain": "pala",
     "step": 3,
-    "title": "Donate All to the Temple",
+    "title": "Отдай всё храму",
     "type": "chain",
     "deliver_items": null,
     "required": 1,
@@ -47,7 +47,7 @@
   "heretic_1": {
     "chain": "heretic",
     "step": 1,
-    "title": "Ten Goblin Daggers",
+    "title": "Десять гоблинских кинжалов",
     "type": "deliver",
     "deliver_items": [
       {
@@ -64,7 +64,7 @@
   "heretic_2": {
     "chain": "heretic",
     "step": 2,
-    "title": "Deceive Three",
+    "title": "Обмани троих",
     "type": "deceive",
     "deliver_items": null,
     "required": 3,
@@ -76,7 +76,7 @@
   "heretic_3": {
     "chain": "heretic",
     "step": 3,
-    "title": "Insult the Cleric and Donate",
+    "title": "Оскорби служителя и пожертвуй",
     "type": "chain",
     "deliver_items": null,
     "required": 2,
@@ -88,7 +88,7 @@
   "elder_1": {
     "id": "elder_1",
     "role": "elder",
-    "title": "Fangs of the Wolves",
+    "title": "Клыки волков",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -103,7 +103,7 @@
   "elder_2": {
     "id": "elder_2",
     "role": "elder",
-    "title": "Goblin Trouble",
+    "title": "Гоблинские беды",
     "type": "kill",
     "required": 3,
     "deliver_items": null,
@@ -113,7 +113,7 @@
   "elder_3": {
     "id": "elder_3",
     "role": "elder",
-    "title": "Word with the Smith",
+    "title": "Слово кузнецу",
     "type": "talk",
     "required": 1,
     "deliver_items": null,
@@ -123,7 +123,7 @@
   "elder_4": {
     "id": "elder_4",
     "role": "elder",
-    "title": "Look at the River",
+    "title": "Взгляни на реку",
     "type": "visit",
     "required": 1,
     "deliver_items": null,
@@ -133,7 +133,7 @@
   "blacksmith_1": {
     "id": "blacksmith_1",
     "role": "blacksmith",
-    "title": "Five Goblin Daggers",
+    "title": "Пять гоблинских кинжалов",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -148,7 +148,7 @@
   "blacksmith_2": {
     "id": "blacksmith_2",
     "role": "blacksmith",
-    "title": "Three Pelts",
+    "title": "Три шкуры",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -163,7 +163,7 @@
   "blacksmith_3": {
     "id": "blacksmith_3",
     "role": "blacksmith",
-    "title": "Two Boars",
+    "title": "Два кабана",
     "type": "kill",
     "required": 2,
     "deliver_items": null,
@@ -173,7 +173,7 @@
   "merchant_1": {
     "id": "merchant_1",
     "role": "merchant",
-    "title": "Shaman Staves",
+    "title": "Посохи шаманов",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -188,7 +188,7 @@
   "merchant_2": {
     "id": "merchant_2",
     "role": "merchant",
-    "title": "Four Goblins",
+    "title": "Четыре гоблина",
     "type": "kill",
     "required": 4,
     "deliver_items": null,
@@ -198,7 +198,7 @@
   "merchant_3": {
     "id": "merchant_3",
     "role": "merchant",
-    "title": "Into the Forest",
+    "title": "В лес",
     "type": "visit",
     "required": 1,
     "deliver_items": null,
@@ -208,7 +208,7 @@
   "guard_1": {
     "id": "guard_1",
     "role": "guard",
-    "title": "Three Bandits",
+    "title": "Три бандита",
     "type": "kill",
     "required": 3,
     "deliver_items": null,
@@ -218,7 +218,7 @@
   "guard_2": {
     "id": "guard_2",
     "role": "guard",
-    "title": "Two Swords",
+    "title": "Два меча",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -233,7 +233,7 @@
   "guard_3": {
     "id": "guard_3",
     "role": "guard",
-    "title": "Word with the Tavern",
+    "title": "Слово трактирщику",
     "type": "talk",
     "required": 1,
     "deliver_items": null,
@@ -243,7 +243,7 @@
   "fisherman_1": {
     "id": "fisherman_1",
     "role": "fisherman",
-    "title": "Three Pelts",
+    "title": "Три шкуры",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -258,7 +258,7 @@
   "fisherman_2": {
     "id": "fisherman_2",
     "role": "fisherman",
-    "title": "Down to the Swamp",
+    "title": "Спустись на болото",
     "type": "visit",
     "required": 1,
     "deliver_items": null,
@@ -268,7 +268,7 @@
   "fisherman_3": {
     "id": "fisherman_3",
     "role": "fisherman",
-    "title": "Two Wolves",
+    "title": "Два волка",
     "type": "kill",
     "required": 2,
     "deliver_items": null,
@@ -278,7 +278,7 @@
   "veteran_1": {
     "id": "veteran_1",
     "role": "veteran",
-    "title": "Three Wolves",
+    "title": "Три волка",
     "type": "kill",
     "required": 3,
     "deliver_items": null,
@@ -288,7 +288,7 @@
   "veteran_2": {
     "id": "veteran_2",
     "role": "veteran",
-    "title": "Two Good Swords",
+    "title": "Два хороших меча",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -303,7 +303,7 @@
   "veteran_3": {
     "id": "veteran_3",
     "role": "veteran",
-    "title": "Help the Smith",
+    "title": "Помоги кузнецу",
     "type": "help",
     "required": 1,
     "deliver_items": null,
@@ -313,7 +313,7 @@
   "tavernkeeper_1": {
     "id": "tavernkeeper_1",
     "role": "tavernkeeper",
-    "title": "Four Fish",
+    "title": "Четыре рыбы",
     "type": "deliver",
     "required": null,
     "deliver_items": [
@@ -328,7 +328,7 @@
   "tavernkeeper_2": {
     "id": "tavernkeeper_2",
     "role": "tavernkeeper",
-    "title": "Word with the Fisherman",
+    "title": "Слово рыбаку",
     "type": "talk",
     "required": 1,
     "deliver_items": null,
@@ -338,7 +338,7 @@
   "tavernkeeper_3": {
     "id": "tavernkeeper_3",
     "role": "tavernkeeper",
-    "title": "Two Goblins",
+    "title": "Два гоблина",
     "type": "kill",
     "required": 2,
     "deliver_items": null,

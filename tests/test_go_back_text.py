@@ -35,15 +35,15 @@ class TestGoBackText:
     def test_uses_location_name_not_id(self):
         st = _state("start", "crossroads")
         result = execute_action(Action("go_back", "Go back"), st)
-        assert result.events[0] == "Return to Crossroads."
+        assert result.events[0] == "Возвращаешься в Перекрёсток."
         assert "start" not in result.events[0]
 
     def test_no_node_id_leak(self):
         st = _state("node_5", "forest")
         result = execute_action(Action("go_back", "Go back"), st)
-        assert result.events[0] == "Return to Forest."
+        assert result.events[0] == "Возвращаешься в Лес."
         assert "node_" not in result.events[0]
-        assert st["visible"]["location"]["name"] == "Forest"
+        assert st["visible"]["location"]["name"] == "Лес"
 
     def test_date_is_canonical(self):
         st = _state("start", "crossroads")

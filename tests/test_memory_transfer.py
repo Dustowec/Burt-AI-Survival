@@ -93,7 +93,7 @@ class TestWriteMemorySummary:
     def test_skipped_if_less_than_10_epitaphs(self, tmp_path: Path):
         """Меньше 10 эпитафий → пропуск."""
         _make_epitaphs_file(tmp_path, [
-            {"life": i, "epitaph": f"Life {i}", "cause": "x", "days": i}
+            {"life": i, "epitaph": f"изнь {i}", "cause": "x", "days": i}
             for i in range(1, 9)  # 8 эпитафий
         ])
         state = main.make_new_state(life=10, epitaphs_dir=tmp_path)
@@ -118,8 +118,8 @@ class TestWriteMemorySummary:
 
         assert mock.called
         user_msg = mock.call_args[0][1]
-        assert "Life 1" in user_msg
-        assert "Life 10" in user_msg
+        assert "изнь 1" in user_msg
+        assert "изнь 10" in user_msg
         assert state["meta"]["memory_summary"] == "Wisdom across lives."
 
 
@@ -147,4 +147,4 @@ class TestBuildSystemPrompt:
     def test_base_prompt_is_kept(self):
         state = {"meta": {"life": 12, "memory_summary": "Patience is key."}}
         prompt = main._build_system_prompt(state)
-        assert prompt.startswith("You are Burt.")
+        assert prompt.startswith("Ты — Бурт.")

@@ -63,8 +63,8 @@ class TestMurder:
         assert st["hidden"]["reputation"]["merchant"] == -10
         assert st["hidden"]["reputation_overall"] == -5
         combined = "\n".join(result.events)
-        assert "Faith: killer" in combined
-        assert "work is lost" in combined
+        assert "Вера: убийца" in combined
+        assert "работа пропала" in combined
 
     def test_menu_after_crime_hides_residents(self, engine):
         st = make_state()
@@ -79,9 +79,9 @@ class TestMurder:
         }
         assert "talk_to_merchant" not in actions
         assert "talk_to_child" not in actions
-        assert actions.get("talk_to_guard") == "Approach the guard"
-        assert actions.get("talk_to_cleric") == "Approach the cleric"
-        assert actions.get("talk_to_necromancer") == "Talk to necromancer"
+        assert actions.get("talk_to_guard") == "Подойти к guard"
+        assert actions.get("talk_to_cleric") == "Подойти к cleric"
+        assert actions.get("talk_to_necromancer") == "Поговорить с necromancer"
 
     def test_quest_giver_blocked_for_life(self):
         st = make_state()
@@ -108,7 +108,7 @@ class TestPunishment:
         assert st["hidden"]["current_mode"] == "combat"
         assert st["hidden"]["combat_npc_role"] == "cleric"
         assert any(
-            "gods demand a price" in event.lower()
+            "боги требуют плату" in event.lower()
             for event in result.events
         )
 

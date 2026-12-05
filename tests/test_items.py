@@ -42,8 +42,8 @@ class TestItemRegistry:
             item.hp_restore = 2
 
     def test_item_has_display_name(self):
-        assert ITEMS["berries"].display == "Berries"
-        assert ITEMS["club"].display == "Club"
+        assert ITEMS["berries"].display == "Ягоды"
+        assert ITEMS["club"].display == "Дубина"
 
 
 class TestIsFood:

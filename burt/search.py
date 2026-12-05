@@ -149,10 +149,10 @@ def sync_poisoned_effect(state: dict) -> None:
 # --- Counter ----------------------------------------------
 
 WARN_TEXT = (
-    "You feel the gods' eyes upon you. "
-    "Searching again may bring misfortune."
+    "Ты чувствуешь взгляд богов на себе. "
+    "Ещё один обыск может принести беду."
 )
-PENALTY_TEXT = "Divine spit in the face: -1 HP"
+PENALTY_TEXT = "Божественная кара: -1 HP"
 
 
 def increment_search_counter(state: dict) -> int:

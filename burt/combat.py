@@ -228,11 +228,11 @@ def _burt_attack(
         target.hp -= result.damage
         if target.hp <= 0:
             _kill(target)
-            events_llm.append(f"You killed {name}.")
+            events_llm.append(f"Ты убил {name}.")
         else:
-            events_llm.append(f"You hit {name}.")
+            events_llm.append(f"Ты попал в {name}.")
     else:
-        events_llm.append(f"You missed {name}.")
+        events_llm.append(f"Ты промахнулся по {name}.")
 
     return replace(burt, hp=_clamp_hp(burt.hp - result.self_penalty_hp))
 
@@ -241,7 +241,7 @@ def _burt_block(
     events_llm: list[str],
     events_tech: list[str],
 ) -> None:
-    events_llm.append("You take a defensive stance.")
+    events_llm.append("Ты занимаешь оборонительную позицию.")
     events_tech.append("burt action: block")
 
 
@@ -254,7 +254,7 @@ def _burt_flee(
 ) -> tuple[BurtStats, str]:
     if any(_template(e).tags and "no_flee" in _template(e).tags
            for e in _alive(combat)):
-        raise ValueError("cannot flee from dragon")
+        raise ValueError("нельзя сбежать от дракона")
 
     roll = rng()
     first = _alive(combat)[0]
@@ -276,7 +276,7 @@ def _burt_flee(
                 f"→ {res.incoming_damage}"
             )
         events_tech.append(f"flee roll={roll} escaped=True")
-        events_llm.append("You fled.")
+        events_llm.append("Ты сбежал.")
         return replace(burt, hp=_clamp_hp(burt.hp - total_incoming)), "burt_fled"
 
     res = dice.resolve_flee(
@@ -297,7 +297,7 @@ def _burt_flee(
             target.hp -= res.counter_damage
             if target.hp <= 0:
                 _kill(target)
-        events_llm.append("You fled.")
+        events_llm.append("Ты сбежал.")
         return replace(burt, hp=_clamp_hp(burt.hp - res.incoming_damage)), "burt_fled"
 
     events_llm.append("Failed to flee.")
@@ -346,11 +346,11 @@ def _burt_cast(
         target.hp -= result.damage
         if target.hp <= 0:
             _kill(target)
-            events_llm.append(f"Your spell kills {name}.")
+            events_llm.append(f"Твоё заклинание убивает {name}.")
         else:
-            events_llm.append(f"Your spell hits {name}.")
+            events_llm.append(f"Твоё заклинание попадает в {name}.")
     else:
-        events_llm.append(f"Your spell misses {name}.")
+        events_llm.append(f"Твоё заклинание промахнулось по {name}.")
 
     return burt
 
@@ -384,7 +384,7 @@ def _try_cast(
     if not attack.hit:
         events_llm.append(f"{template.name} missed with a spell.")
         return burt, True
-    events_llm.append(f"{template.name} hurls fire.")
+    events_llm.append(f"{template.name} метает огонь.")
     return replace(burt, hp=_clamp_hp(burt.hp - attack.damage)), True
 
 
@@ -407,9 +407,9 @@ def _try_melee(
         f"hit={attack.hit} dmg={attack.damage}"
     )
     if not attack.hit:
-        events_llm.append(f"{template.name} missed.")
+        events_llm.append(f"{template.name} промахнулся.")
         return burt
-    events_llm.append(f"{template.name} hits you.")
+    events_llm.append(f"{template.name} попадает в тебя.")
     return replace(burt, hp=_clamp_hp(burt.hp - attack.damage))
 
 
@@ -447,7 +447,7 @@ def _enemy_spell(
             enemy.hp -= block.counter_damage
             if enemy.hp <= 0:
                 _kill(enemy)
-        events_llm.append(f"{template.name} hurls fire, you block.")
+        events_llm.append(f"{template.name} метает огонь, ты блокируешь.")
         return replace(
             burt,
             hp=_clamp_hp(burt.hp - outgoing_damage - block.self_penalty_hp),
@@ -458,9 +458,9 @@ def _enemy_spell(
         f"dmg={attack.damage} mp={enemy.mp}"
     )
     if not attack.hit:
-        events_llm.append(f"{template.name} missed with fire.")
+        events_llm.append(f"{template.name} промахнулся огнём.")
         return burt
-    events_llm.append(f"{template.name} hurls fire.")
+    events_llm.append(f"{template.name} метает огонь.")
     return replace(burt, hp=_clamp_hp(burt.hp - attack.damage))
 
 
@@ -491,7 +491,7 @@ def _enemy_melee(
             enemy.hp -= block.counter_damage
             if enemy.hp <= 0:
                 _kill(enemy)
-        events_llm.append(f"{template.name} strikes, you block.")
+        events_llm.append(f"{template.name} атакует, ты блокируешь.")
         return replace(
             burt,
             hp=_clamp_hp(burt.hp - block.incoming_damage - block.self_penalty_hp),
@@ -508,9 +508,9 @@ def _enemy_melee(
         f"hit={attack.hit} dmg={attack.damage}"
     )
     if not attack.hit:
-        events_llm.append(f"{template.name} missed.")
+        events_llm.append(f"{template.name} промахнулся.")
         return burt
-    events_llm.append(f"{template.name} hits you.")
+    events_llm.append(f"{template.name} попадает в тебя.")
     return replace(burt, hp=_clamp_hp(burt.hp - attack.damage))
 
 
@@ -547,9 +547,9 @@ def _enemy_turn(
             f"dmg={attack.damage}"
         )
         if not attack.hit:
-            events_llm.append("Dragon missed with breath.")
+            events_llm.append("Дракон промахнулся дыханием.")
             return burt
-        events_llm.append("Dragon breathes fire.")
+        events_llm.append("Дракон дышит огнём.")
         return replace(burt, hp=_clamp_hp(burt.hp - attack.damage))
 
     return _enemy_melee(
@@ -563,7 +563,7 @@ def resolve_free_strike(
     combat: CombatState,
     burt: BurtStats,
     rng: Rng,
-    opening_text: str = "Ambush!",
+    opening_text: str = "Засада!",
 ) -> RoundResult:
     """Step 0 of combat: enemy free strike on ambush (§23).
 
@@ -618,7 +618,7 @@ def open_combat(
     initiative: str,
     burt: BurtStats,
     rng: Rng,
-    opening_text: str = "Ambush!",
+    opening_text: str = "Засада!",
 ) -> RoundResult:
     """start_combat() + free strike in one call.
 

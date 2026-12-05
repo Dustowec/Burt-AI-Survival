@@ -166,7 +166,7 @@ class TestOsMotretReveal:
         h = st["hidden"]
         assert h["encounter_revealed"] is True
         assert h["pending_encounter"]["enemy_keys"] == ["wolf"]
-        assert any(ev.startswith("You see:") for ev in result.events)
+        assert any(ev.startswith("Ты видишь:") for ev in result.events)
 
     def test_osmotret_stale_pending_clears_and_no_reveal(self):
         st = make_start_state()
@@ -176,7 +176,7 @@ class TestOsMotretReveal:
         h = st["hidden"]
         assert h["pending_encounter"] is None
         assert h["encounter_revealed"] is False
-        assert not any(ev.startswith("You see:") for ev in result.events)
+        assert not any(ev.startswith("Ты видишь:") for ev in result.events)
 
     def test_osmotret_no_pending_no_reveal(self):
         st = make_start_state()
@@ -184,7 +184,7 @@ class TestOsMotretReveal:
         h = st["hidden"]
         assert h["pending_encounter"] is None
         assert h["encounter_revealed"] is False
-        assert not any(ev.startswith("You see:") for ev in result.events)
+        assert not any(ev.startswith("Ты видишь:") for ev in result.events)
 
 
 # 8-10: build_menu ------------------------------------------------
@@ -251,9 +251,9 @@ class TestEncounterAttack:
         assert h["encounter_revealed"] is False
         assert h["step"] == step_before + 1
         # Only start - no actual Burt attack, no Ambush.
-        assert not any(ev.startswith("You hit") or ev.startswith("You missed")
+        assert not any(ev.startswith("Ты попал") or ev.startswith("Ты промахнулся")
                        for ev in result.events)
-        assert not any("Ambush!" in ev for ev in result.events)
+        assert not any("Засада!" in ev for ev in result.events)
 
     def test_attack_from_reveal_starts_combat_no_ambush(self):
         # Same flow but verify no "Ambush!" text in the combat report.
@@ -266,7 +266,7 @@ class TestEncounterAttack:
             st, rng=lambda: 1,
         )
         joined = "\n".join(result.events)
-        assert "Ambush!" not in joined
+        assert "Засада!" not in joined
 
     def test_attack_invalid_target_does_not_start_combat(self):
         st = make_forest_state()
@@ -278,7 +278,7 @@ class TestEncounterAttack:
             Action("attack_bogus_1", "Attack bogus", target_id="bogus_1"),
             st, rng=lambda: 1,
         )
-        assert any(ev.startswith("Error:") for ev in result.events)
+        assert any(ev.startswith("Ошибка:") for ev in result.events)
         assert h["current_mode"] == "exploring"
         assert h["combat"] is None
         assert h["step"] == step_before
@@ -338,7 +338,7 @@ class TestGoAway:
         result = execute_action(
             Action("go_away_to_notadirection", "Go away"), st, rng=lambda: 4,
         )
-        assert any(ev.startswith("Error:") for ev in result.events)
+        assert any(ev.startswith("Ошибка:") for ev in result.events)
         assert h["current_node_id"] == h["pending_encounter"]["node_id"]
         assert h["pending_encounter"]["enemy_keys"] == ["wolf"]
         assert h["encounter_revealed"] is True
@@ -368,7 +368,7 @@ class TestNormalGoUnrevealed:
         result = execute_action(
             Action("go_notadirection", "Go"), st, rng=lambda: 4,
         )
-        assert any(ev.startswith("Error:") for ev in result.events)
+        assert any(ev.startswith("Ошибка:") for ev in result.events)
         assert h["pending_encounter"]["enemy_keys"] == ["wolf"]
         assert h["step"] == step_before
 
@@ -391,7 +391,7 @@ class TestSearchWhilePending:
         assert h["pending_encounter"] is not None
         assert h["encounter_revealed"] is False
         assert h["step"] == step_before + 1
-        assert any("Found:" in ev for ev in result.events)
+        assert any("Найдено:" in ev for ev in result.events)
 
     def test_search_blocked_when_revealed(self):
         st = make_forest_state()
@@ -402,7 +402,7 @@ class TestSearchWhilePending:
         result = execute_action(
             Action("search", "Search"), st, rng=lambda: 5,
         )
-        assert any(ev.startswith("Error:") for ev in result.events)
+        assert any(ev.startswith("Ошибка:") for ev in result.events)
         assert h["pending_encounter"]["enemy_keys"] == ["wolf"]
         assert h["step"] == step_before
 
@@ -428,10 +428,10 @@ class TestPostEncounterCombat:
             st, rng=rng,
         )
         joined = "\n".join(result.events)
-        assert "Ambush!" not in joined
+        assert "Засада!" not in joined
         # First LLM event belongs to Burt.
         burt_events = [ev for ev in result.events
-                       if ev.startswith("You hit") or ev.startswith("You missed")
+                       if ev.startswith("Ты попал") or ev.startswith("Ты промахнулся")
                        or ev.startswith("You killed")]
         assert burt_events, result.events
 

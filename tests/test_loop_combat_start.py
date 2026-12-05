@@ -99,7 +99,7 @@ class TestStartCombat:
         assert isinstance(result, CombatStart)
         combined = "\n".join(result.events)
         assert "[COMBAT]" in combined
-        assert "wolf" in combined.lower()
+        assert "волк" in combined.lower()
 
     def test_initiative_enemy_preserved(self):
         st = make_state()
@@ -544,7 +544,7 @@ class TestMicroLocation:
             Action("go_back", "Back"), st, rng=lambda: 1,
         )
         assert len(result.events) >= 1
-        assert "micro" in result.events[0].lower()
+        assert "микролокации" in result.events[0].lower()
 
     def test_go_forward_without_micro_location_returns_error(self):
         st = make_state()
@@ -552,7 +552,7 @@ class TestMicroLocation:
             Action("go_forward", "Forward"), st, rng=lambda: 1,
         )
         assert len(result.events) >= 1
-        assert "micro" in result.events[0].lower()
+        assert "микролокации" in result.events[0].lower()
 
     def test_go_back_updates_location_name(self):
         st = make_state()
@@ -561,7 +561,7 @@ class TestMicroLocation:
         )
         execute_action(Action("go_back", "Back"), st, rng=lambda: 1)
         # Should be back at start node name
-        assert st["visible"]["location"]["name"] == "Crossroads"
+        assert st["visible"]["location"]["name"] == "Перекрёсток"
 
     def test_movement_failure_event_in_result(self):
         st = make_state()

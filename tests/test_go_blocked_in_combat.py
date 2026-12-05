@@ -50,7 +50,7 @@ class TestGoBlockedInCombat:
     def test_go_action_returns_error(self, key):
         st = _state("combat")
         result = execute_action(Action(key, key), st, rng=lambda: 4)
-        assert any("error" in e.lower() for e in result.events)
+        assert any("ошибка" in e.lower() for e in result.events)
 
     def test_go_north_does_not_move(self):
         st = _state("combat")

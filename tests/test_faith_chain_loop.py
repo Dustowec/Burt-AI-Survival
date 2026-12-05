@@ -160,7 +160,7 @@ class TestHereticChain:
         assert faith.donate_available(st, "cleric") is False
         res = act(st, "dialog_donate", engine)
         assert st["visible"]["wallet"]["coin"] == 25
-        assert any("Error" in event for event in res.events)
+        assert any("Ошибка" in event for event in res.events)
 
         # K3 step 1: the insult; step 2: the donation.
         act(st, "dialog_threat", engine, _rng(5, 4))

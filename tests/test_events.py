@@ -61,7 +61,7 @@ class TestPreacherTable:
         assert events.EFFECT_DURATION == 3
         assert events.PREACHER_KEY == "preacher_event"
         assert events.PREACHER_ENCOUNTER_TEXT == (
-            "You are lucky to meet a preacher."
+            "Тебе повезло встретить проповедника."
         )
 
 

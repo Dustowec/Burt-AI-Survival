@@ -175,8 +175,8 @@ class TestLevelTwoClub:
         assert st["visible"]["level"] == 2
         assert st["visible"]["xp"] == 10
         assert _has_club(st["visible"])
-        assert any("club" in e.lower() for e in events)
-        assert any("young goblin" in e.lower() for e in events)
+        assert any("дубину" in e.lower() for e in events)
+        assert any("гоблина" in e.lower() for e in events)
 
     def test_one_kill_no_club(self):
         st = make_state(level=1)
@@ -220,7 +220,7 @@ class TestLevelTwoClub:
             dead_keys=["wolf", "wolf"],
         )
         assert _has_club(st["visible"])
-        assert any("club" in e.lower() for e in events)
+        assert any("дубину" in e.lower() for e in events)
 
     def test_club_is_a_normal_sellable_item(self):
         st = make_state(level=1)
@@ -261,7 +261,7 @@ class TestClubThroughCombat:
         st, result = self._run([key], [key, key])
         assert st["visible"]["level"] == 2
         assert _has_club(st["visible"])
-        assert any("club" in e.lower() for e in result.events)
+        assert any("дубину" in e.lower() for e in result.events)
         # The simulated drop must not be followed by "Loot: nothing."
-        assert "Loot: nothing." not in result.events
+        assert "Добыча: ничего." not in result.events
 
